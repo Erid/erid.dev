@@ -4,23 +4,11 @@ summary: Full-stack engineer with 15+ years building web and mobile products, in
   delivery with AI-assisted development.
 roles:
   - experience: empat-speech
-    bullets:
-      - First engineering hire; owned architecture, infrastructure, CI/CD, and full-stack delivery,
-        working directly with therapists, the CEO, and CTO to turn requirements and operational
-        problems into product improvements.
-      - Built a speech therapy platform used by approximately 10 therapists across an estimated 15
-        schools, combining live video, interactive games, session data collection, and progress
-        analysis.
-      - Built progress reporting and compliance workflows that reduced therapists’ time spent on
-        those tasks by an estimated 80%, freeing time for therapy.
-      - Built production LLM workflows with Claude via AWS Bedrock for visual stories and clinical
-        reports, using structured outputs, pre-calculated metrics, and source-session references.
-      - Designed external PII storage and SQS synchronization with dead-letter queue recovery, plus
-        API-level access controls for student therapy sessions.
+    bullets: []
   - experience: catch-health
     bullets:
       - Developed a healthcare platform with real-time communication and payments, working across a
-        TypeScript frontend and a Node.js, GraphQL, Hasura, and Prisma backend.
+        TypeScript frontend and a Node.js backend with GraphQL, tRPC, Hasura, and Prisma.
       - Built React and Preact interfaces with Tailwind and Storybook to maintain a consistent,
         reusable UI library.
       - Used Playwright to reach key application states during development and test user flows for
@@ -43,9 +31,9 @@ roles:
       - Hired three full-time developers, one part-time developer, and a full-time UX designer to
         build a delivery platform spanning customer and driver apps, store order tracking, and
         logistics dashboards.
-      - Owned architecture, infrastructure, delivery workflows, and live troubleshooting; shaped
-        product priorities with the CEO and marketing team while developing with React, React
-        Native, Node.js, and GraphQL.
+      - Managed AWS infrastructure, worked with Docker, and troubleshot the live delivery platform.
+        Shaped product priorities with the CEO and marketing team while developing with React,
+        React Native, Node.js, and GraphQL.
       - Supported an estimated 200–300 concurrent customers at peak hours, dozens of drivers, and
         approximately 10 operations agents; built real-time tracking and PostGIS-based driver
         assignment.

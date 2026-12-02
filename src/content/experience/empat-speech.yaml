@@ -15,8 +15,9 @@ contributions:
     tasks by an estimated 80%, freeing time for therapy.
   - Built production LLM workflows with Claude via AWS Bedrock for visual stories and clinical
     reports, using structured outputs, pre-calculated metrics, and source-session references.
-  - Designed external PII storage and SQS synchronization with dead-letter queue recovery, plus
-    API-level access controls for student therapy sessions.
+  - Architected external PII storage and SQS synchronization with dead-letter queue recovery,
+    alongside a context-aware authorization layer leveraging Amazon Cognito for identity management
+    and enforcing data-level access controls.
 technologies:
   - TypeScript
   - React
@@ -26,6 +27,7 @@ technologies:
   - Playwright
   - SST
   - AWS
+  - Amazon Cognito
   - Software Architecture
   - PostgreSQL
   - LLM

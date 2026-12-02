@@ -11,7 +11,7 @@ contributions:
     performance, engineering processes, and standards.
   - >-
     Worked on database- and language-agnostic microservices shared across
-    multiple applications.
+    multiple applications. The backend stack included Node.js and Kafka.
 technologies:
   - Node.js
   - GraphQL

@@ -55,9 +55,14 @@ caseStudy:
 
 
     Second, I implemented access control combining AWS Cognito for identity management, AWS AppSync
-    authentication modes, and custom authorization logic. When a student accesses a therapy session
+    authentication modes, and custom Lambda authorization. When a student accesses a therapy session
     without logging in, the API layer itself scopes the response payload so no personal information
     is ever returned to an unauthenticated client.
+
+
+    Later, I built a custom authorization layer in tRPC that derived permissions from the request
+    token and passed that context to the data layer. Student queries could then use those
+    permissions to scope which records they returned.
   decisions: >-
     A key architectural trade-off was choosing asynchronous queueing (AWS SQS with a DLQ) and an
     isolated ID-mapping table over caching or persisting PII locally. Relying on an external

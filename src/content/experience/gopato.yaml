@@ -12,7 +12,7 @@ contributions:
   - Owned architecture, infrastructure, delivery workflows, and live troubleshooting; shaped product
     priorities with the CEO and marketing team while developing with React, React Native, Node.js,
     and GraphQL.
-  - Supported an estimated 200–300 concurrent customers at peak hours, dozens of drivers, and
+  - Supported an estimated 200-300 concurrent customers at peak hours, dozens of drivers, and
     approximately 10 operations agents; built real-time tracking and PostGIS-based driver
     assignment.
 technologies:
