@@ -81,11 +81,7 @@ const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
               <ul class="skill-list">
                 {resume.skillDetails.map((skill) => (
                   <li class="skill-item">
-                    <span
-                      class:list={['skill-name', { 'skill-name-compact': skill.name.length > 15 }]}
-                    >
-                      {skill.name}
-                    </span>
+                    <span class="skill-name">{skill.name}</span>
                   </li>
                 ))}
               </ul>
@@ -456,11 +452,6 @@ const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
     min-width: 0;
   }
 
-  .skill-name-compact {
-    font-size: 0.8rem;
-    letter-spacing: -0.01em;
-  }
-
   .edu-list {
     display: flex;
     flex-direction: column;
@@ -691,11 +682,6 @@ const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
       font-size: 8.5pt;
       print-color-adjust: exact;
       -webkit-print-color-adjust: exact;
-    }
-
-    .skill-name-compact {
-      font-size: 7.5pt;
-      letter-spacing: -0.015em;
     }
 
     .edu-qualification,
