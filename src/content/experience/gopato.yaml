@@ -9,10 +9,11 @@ contributions:
   - Hired three full-time developers, one part-time developer, and a full-time UX designer to build
     a delivery platform spanning customer and driver apps, store order tracking, and logistics
     dashboards.
-  - Owned architecture, infrastructure, delivery workflows, and live troubleshooting; shaped product
+  - Owned architecture, AWS infrastructure, and delivery workflows. Used Docker, troubleshot the
+    live platform, and shaped product
     priorities with the CEO and marketing team while developing with React, React Native, Node.js,
     and GraphQL.
-  - Supported an estimated 200-300 concurrent customers at peak hours, dozens of drivers, and
+  - Supported an estimated 200–300 concurrent customers at peak hours, dozens of drivers, and
     approximately 10 operations agents; built real-time tracking and PostGIS-based driver
     assignment.
 technologies:

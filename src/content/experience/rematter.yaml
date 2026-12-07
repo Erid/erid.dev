@@ -6,16 +6,10 @@ end: 2022-05
 location: Remote
 employmentType: ''
 contributions:
-  - >-
-    Improved perceived responsiveness and reduced redundant network requests through client-side caching, optimistic UI updates, and request batching.
-  - >-
-    Developed web and mobile software for the scrap metal recycling industry
-    using React, React Native, Next.js, and Apollo GraphQL.
-  - >-
-    Worked on a Node.js and GraphQL backend with Sequelize and PostgreSQL.
-  - >-
-    Used TypeScript and testing to support reliability, and Storybook to
-    develop reusable UI components.
+  - Built web and mobile inventory features for scrap metal recyclers with React, React Native,
+    and a Node.js GraphQL API backed by PostgreSQL.
+  - Cached inventory data and batched requests to speed up navigation and pagination. Optimistic
+    updates let users add a material and see it when they returned to the list without refreshing.
 technologies:
   - React
   - React Native

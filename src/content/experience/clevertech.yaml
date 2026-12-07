@@ -6,13 +6,11 @@ end: 2022-09
 location: Remote
 employmentType: Full-time
 contributions:
-  - >-
-    Developed mobile applications and web dashboards, including a React and
-    Ionic application deployed to the Apple App Store and Google Play Store.
-  - >-
-    Implemented in-app purchases and subscription validation across a TypeScript
-    frontend and a Node.js, GraphQL, and Prisma backend.
-  - Collaborated directly with the client and development team daily.
+  - Worked directly with the FitGMR team to build web dashboards and ship its React and Ionic mobile
+    app on iOS and Android.
+  - Implemented in-app subscriptions and validated purchases on the Node.js backend to unlock app
+    access. Supported promotional codes on both stores so FitGMR could track redemptions and users
+    received the subscription tied to their code.
 technologies:
   - React
   - Ionic
