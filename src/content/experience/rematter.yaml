@@ -8,8 +8,9 @@ employmentType: ''
 contributions:
   - Built web and mobile inventory features for scrap metal recyclers with React, React Native,
     and a Node.js GraphQL API backed by PostgreSQL.
-  - Cached inventory data and batched requests to speed up navigation and pagination. Optimistic
-    updates let users add a material and see it when they returned to the list without refreshing.
+  - Cut network requests during inventory navigation from about 14 to 1-2 through caching and
+    request batching. Optimistic updates let users see newly added materials when they returned
+    to the inventory list without refreshing.
 technologies:
   - React
   - React Native

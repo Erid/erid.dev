@@ -5,20 +5,15 @@ start: 2023-12
 end: 2026-11
 location: Remote
 contributions:
-  - First engineering hire; owned architecture, infrastructure, CI/CD, and full-stack delivery,
-    working directly with therapists, the CEO, and CTO to turn requirements and operational problems
-    into product improvements.
-  - Built a speech therapy platform used by approximately 10 therapists across an estimated 15
-    schools, combining live video, interactive games, session data collection, and progress
-    analysis.
-  - Built progress reporting and compliance workflows that reduced therapists’ time spent on those
-    tasks by an estimated 80%, freeing time for therapy.
-  - Automated clinical report drafts with Claude on AWS Bedrock. Therapists who previously spent
-    hours writing a report could review a draft in minutes, checking calculated metrics and
-    clinical observations against linked session records.
-  - Built illustrated story generation so therapists could tailor stories and questions to each
+  - As the first engineering hire, designed and built a live speech therapy platform with input
+    from therapists. Owned architecture, infrastructure, and delivery for a product used by about
+    10 therapists across roughly 15 schools.
+  - Automated reporting and compliance workflows, cutting time spent on those tasks by an estimated
+    80%. Therapists who had spent hours writing a clinical report could review a Claude-generated
+    draft in minutes and check its claims against linked session records.
+  - Built a tool on AWS Bedrock for therapists to generate illustrated stories and questions tailored to each
     student’s speech and language goals.
-  - Kept therapy sessions running during external PII provider outages by showing student initials.
+  - Built a fallback that kept therapy sessions running during external PII provider outages.
     Used Amazon SQS and a dead-letter queue to recover failed synchronization.
   - Used Amazon Cognito for identity and built a tRPC authorization layer that restricted data access
     by role and therapy session.
