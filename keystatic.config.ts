@@ -266,6 +266,10 @@ export default config({
           },
         }),
         updatedOn: fields.text({ label: 'Last updated (YYYY-MM-DD, optional)' }),
+        relatedExperience: fields.relationship({
+          label: 'Related experience',
+          collection: 'experience',
+        }),
         cover: fields.object(
           {
             src: fields.text({ label: 'Path relative to src/assets' }),

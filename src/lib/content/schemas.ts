@@ -125,6 +125,8 @@ export const postSchema = z.object({
   summary: z.string().min(1),
   publishedOn: isoDay,
   updatedOn: optional(isoDay),
+  // Experience entry ID this article relates to, when tied to a specific role.
+  relatedExperience: optional(z.string()),
   // Keystatic saves an untouched cover as { src: '', alt: '' }; that means "no cover".
   cover: z.preprocess(
     (value) =>

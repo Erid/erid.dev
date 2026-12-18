@@ -15,5 +15,14 @@ const isDevServer = process.argv.includes('dev')
 export default defineConfig({
   site: siteUrl(requireSiteDomain(process.env)),
   integrations: [sitemap(), ...(isDevServer ? [react(), keystatic()] : [])],
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
+      defaultColor: false,
+    },
+  },
   server: { host: '127.0.0.1' },
 })

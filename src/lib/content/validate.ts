@@ -71,11 +71,15 @@ function checkProjects({ experience, projects = {} }: ContentSet): string[] {
   return problems
 }
 
-function checkPosts({ posts = {} }: ContentSet): string[] {
+function checkPosts({ experience, posts = {} }: ContentSet): string[] {
   const problems: string[] = []
   for (const [id, post] of Object.entries(posts)) {
     if (post.updatedOn && post.updatedOn < post.publishedOn) {
       problems.push(`posts/${id}: updatedOn is before publishedOn`)
+    }
+    const related = post.relatedExperience
+    if (related && !experience[related]) {
+      problems.push(`posts/${id}: unknown related experience "${related}"`)
     }
   }
   return problems

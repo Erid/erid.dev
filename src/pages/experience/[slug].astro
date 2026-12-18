@@ -4,11 +4,15 @@ import ArrowLeftIcon from '@lucide/astro/icons/arrow-left'
 import CaseStudy from '../../components/CaseStudy.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { formatRange, formatRoleDuration } from '../../lib/content/dates.ts'
-import { getExperience, getProjects } from '../../lib/content/queries.ts'
+import { getExperience, getPosts, getProjects } from '../../lib/content/queries.ts'
 
-// Detail pages exist for roles with a published case study or related project case studies.
+// Detail pages exist for roles with a published case study or related projects/articles.
 export const getStaticPaths = (async () => {
-  const [experience, projects] = await Promise.all([getExperience(), getProjects()])
+  const [experience, projects, posts] = await Promise.all([
+    getExperience(),
+    getProjects(),
+    getPosts(),
+  ])
   return experience
     .map((entry) => ({
       entry,
@@ -16,15 +20,19 @@ export const getStaticPaths = (async () => {
         (project) =>
           project.data.relatedExperience === entry.id && project.data.caseStudy.published,
       ),
+      articles: posts.filter((post) => post.data.relatedExperience === entry.id),
     }))
-    .filter(({ entry, studies }) => entry.data.caseStudy.published || studies.length > 0)
-    .map(({ entry, studies }) => ({
+    .filter(
+      ({ entry, studies, articles }) =>
+        entry.data.caseStudy.published || studies.length > 0 || articles.length > 0,
+    )
+    .map(({ entry, studies, articles }) => ({
       params: { slug: entry.id },
-      props: { role: entry.data, studies },
+      props: { role: entry.data, studies, articles },
     }))
 }) satisfies GetStaticPaths
 
-const { role, studies } = Astro.props
+const { role, studies, articles } = Astro.props
 ---
 
 <BaseLayout
@@ -51,6 +59,15 @@ const { role, studies } = Astro.props
         </h2>
         <p class="lead prose">{study.data.summary}</p>
         <a href={`/projects/${study.id}/`}>Read case study</a>
+      </article>
+    ))}
+    {articles.map((article) => (
+      <article class="study-block">
+        <h2>
+          <a href={`/writing/${article.id}/`}>{article.data.title}</a>
+        </h2>
+        <p class="lead prose">{article.data.summary}</p>
+        <a href={`/writing/${article.id}/`}>Read article</a>
       </article>
     ))}
   </div>

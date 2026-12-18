@@ -223,6 +223,25 @@ pre code {
   border: 0;
 }
 
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  .astro-code,
+  .astro-code span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+}
+
 a {
   color: var(--accent);
   text-underline-offset: 0.2em;

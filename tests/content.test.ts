@@ -5,6 +5,7 @@ import {
   educationSchema,
   experienceSchema,
   fullName,
+  postSchema,
   profileSchema,
   projectSchema,
   resumeSchema,
@@ -68,6 +69,28 @@ test('duplicate résumé roles and draft roles are reported', () => {
 test('end dates before start dates are reported', () => {
   const experience = { acme: baseExperience({ end: '2019-12' }) }
   assert.equal(validateContent(baseSet({ experience })).length, 1)
+})
+
+test('posts referencing unknown relatedExperience are reported', () => {
+  const validPost = postSchema.parse({
+    title: 'Note',
+    summary: 'Summary',
+    publishedOn: '2025-11-14',
+    relatedExperience: 'acme',
+    draft: false,
+  })
+  assert.deepEqual(validateContent(baseSet({ posts: { note: validPost } })), [])
+
+  const brokenPost = postSchema.parse({
+    title: 'Note',
+    summary: 'Summary',
+    publishedOn: '2025-11-14',
+    relatedExperience: 'missing',
+    draft: false,
+  })
+  const problems = validateContent(baseSet({ posts: { note: brokenPost } }))
+  assert.equal(problems.length, 1)
+  assert.match(problems[0] ?? '', /unknown related experience "missing"/)
 })
 
 test('date precision is enforced and empty optional fields count as absent', () => {

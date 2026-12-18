@@ -1,7 +1,7 @@
 ---
 import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
 import { formatRange } from '../lib/content/dates.ts'
-import { getProjects } from '../lib/content/queries.ts'
+import { getPosts, getProjects } from '../lib/content/queries.ts'
 import type { Experience } from '../lib/content/schemas.ts'
 
 interface Props {
@@ -13,9 +13,11 @@ interface Props {
 
 const { id, role, compact = false } = Astro.props
 
-const relatedCaseStudies = (await getProjects()).filter(
+const [projects, posts] = await Promise.all([getProjects(), getPosts()])
+const relatedCaseStudies = projects.filter(
   ({ data }) => data.relatedExperience === id && data.caseStudy.published,
 )
+const relatedPosts = posts.filter(({ data }) => data.relatedExperience === id)
 const detailHref = role.caseStudy.published ? `/experience/${id}/` : undefined
 const meta = [role.location, role.employmentType].filter(Boolean).join(' · ')
 ---
@@ -36,8 +38,8 @@ const meta = [role.location, role.employmentType].filter(Boolean).join(' · ')
         ))}
       </ul>
     )}
-    {(detailHref || relatedCaseStudies.length > 0) && (
-      <ul class="stories" aria-label={`Case studies for ${role.employer}`}>
+    {(detailHref || relatedCaseStudies.length > 0 || relatedPosts.length > 0) && (
+      <ul class="stories" aria-label={`Related case studies and writing for ${role.employer}`}>
         {detailHref && (
           <li>
             <a href={detailHref}>
@@ -52,6 +54,13 @@ const meta = [role.location, role.employmentType].filter(Boolean).join(' · ')
           <li>
             <a href={`/projects/${study.id}/`}>
               Case study: {study.data.title} <ArrowRightIcon size={16} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+        {relatedPosts.map((post) => (
+          <li>
+            <a href={`/writing/${post.id}/`}>
+              Article: {post.data.title} <ArrowRightIcon size={16} aria-hidden="true" />
             </a>
           </li>
         ))}

@@ -89,7 +89,15 @@ describe('production site', () => {
   it('does not overflow horizontally on a mobile viewport', async () => {
     const context = await browser.newContext({ viewport: { width: 375, height: 800 } })
     const page = await context.newPage()
-    for (const path of ['/', '/experience/', '/about/', '/resume/']) {
+    for (const path of [
+      '/',
+      '/experience/',
+      '/projects/',
+      '/writing/',
+      '/writing/aws-amplify-gen-2-cloudformation-limits/',
+      '/about/',
+      '/resume/',
+    ]) {
       await page.goto(`${origin}${path}`)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -97,6 +105,32 @@ describe('production site', () => {
       assert.ok(overflow <= 0, `${path} overflows by ${overflow}px`)
     }
     await context.close()
+  })
+
+  it('links to the published Writing article from the homepage and renders code blocks cleanly', async () => {
+    const page = await browser.newPage()
+    await page.goto(origin)
+    const articleLink = page
+      .locator('main a[href="/writing/aws-amplify-gen-2-cloudformation-limits/"]')
+      .first()
+    await articleLink.click()
+    await page.waitForURL(`${origin}/writing/aws-amplify-gen-2-cloudformation-limits/`)
+
+    assert.match((await page.locator('h1').textContent()) ?? '', /AWS Amplify Gen 2/)
+    assert.ok((await page.locator('pre.astro-code').count()) >= 3)
+    assert.ok(
+      (await page.locator('main a[href="/experience/empat-speech/"]').count()) >= 1,
+      'expected article to link back to Empat Speech experience',
+    )
+    assert.equal(
+      await page
+        .locator(
+          'main a[href="https://github.com/aws-amplify/amplify-cli/issues/14252#issuecomment-3530732524"]',
+        )
+        .count(),
+      1,
+    )
+    await page.close()
   })
 
   it('returns real 404s and no editor routes', async () => {
