@@ -1,0 +1,300 @@
+/*
+ * Résumé PDFs. The human layout keeps a floated sidebar; data-layout="ats" (set by the build) is
+ * one column in parser-friendly order: Summary, Skills, Experience, Earlier experience, Education,
+ * Languages. The website always shows every role in full; print condenses or drops roles by their
+ * data-print-detail.
+ */
+@media print {
+  .resume-page {
+    padding-block: 0;
+  }
+
+  .resume-sheet {
+    border: 0;
+    border-top: 3px solid var(--accent);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0.35rem 0 0;
+    background: transparent;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .resume-sheet .print-only {
+    display: block;
+  }
+
+  .resume-sheet .role:not([data-print-detail='full']),
+  .resume-sheet[data-portrait-in-print='false'] .portrait-wrap {
+    display: none;
+  }
+
+  .resume-sheet .top {
+    padding-bottom: 0.45rem;
+  }
+
+  .resume-sheet .identity {
+    gap: 0.65rem;
+  }
+
+  .resume-sheet .portrait-wrap .portrait {
+    width: 52pt;
+    height: 52pt;
+    border-width: 1.5px;
+    box-shadow: none;
+  }
+
+  .resume-sheet .top h1 {
+    color: var(--accent-strong);
+    font-size: 17.5pt;
+    margin-bottom: 0.05rem;
+  }
+
+  .resume-sheet .headline {
+    font-size: 10pt;
+    margin-bottom: 0.15rem;
+  }
+
+  .resume-sheet .contact {
+    font-size: 8.5pt;
+    gap: 0.08rem;
+  }
+
+  .resume-sheet .summary-section {
+    margin-top: 0.45rem;
+    padding: 0.3rem 0.55rem;
+  }
+
+  .resume-sheet .summary-heading {
+    font-size: 7.5pt;
+    margin-bottom: 0.1rem;
+  }
+
+  .resume-sheet .summary-prose {
+    font-size: 9pt;
+    line-height: 1.38;
+  }
+
+  /*
+   * Floats paint before in-flow text, so the floated sidebar's text would come before the name
+   * and summary. Isolating the columns paints them as one unit after the header.
+   */
+  .resume-sheet .resume-columns {
+    display: block;
+    isolation: isolate;
+    margin-top: 0.5rem;
+  }
+
+  .resume-sheet .experience-section > h2 {
+    display: flow-root;
+  }
+
+  .resume-sheet .experience-section h2,
+  .resume-sheet .side-section h2 {
+    font-size: 8.5pt;
+    padding-bottom: 0.12rem;
+    margin-bottom: 0.35rem;
+    border-bottom-width: 1.5px;
+    break-after: avoid;
+  }
+
+  .resume-sheet .role {
+    --dot-top: 0.25rem;
+    display: flow-root;
+    padding-inline-start: 0.7rem;
+    padding-bottom: 0.42rem;
+    break-inside: avoid;
+    background:
+      radial-gradient(circle, var(--accent) 2.6px, transparent 3px) 0 var(--dot-top) / 6px 6px
+        no-repeat,
+      radial-gradient(circle, #fff 4.6px, transparent 5px) -2px calc(var(--dot-top) - 2px) / 10px
+        10px no-repeat,
+      linear-gradient(var(--line), var(--line)) 2.25px 0 / 1.5px 100% no-repeat;
+  }
+
+  .resume-sheet .role:first-child {
+    background-position:
+      0 var(--dot-top),
+      -2px calc(var(--dot-top) - 2px),
+      2.25px var(--dot-top);
+  }
+
+  .resume-sheet .role-header {
+    margin-bottom: 0.12rem;
+    break-after: avoid;
+  }
+
+  .resume-sheet .role h3 {
+    font-size: 9.75pt;
+  }
+
+  .resume-sheet .role-company {
+    font-size: 8.75pt;
+  }
+
+  .resume-sheet .location,
+  .resume-sheet .range {
+    font-size: 8.25pt;
+  }
+
+  .resume-sheet .role ul {
+    padding-inline-start: 0.95rem;
+  }
+
+  .resume-sheet .role-description,
+  .resume-sheet .role li {
+    font-size: 8.85pt;
+    line-height: 1.34;
+    margin-bottom: 0.06rem;
+  }
+
+  .resume-sheet .earlier {
+    margin-top: 0.6rem;
+    break-inside: avoid;
+  }
+
+  .resume-sheet .earlier p {
+    margin: 0.12rem 0;
+    font-size: 8.85pt;
+  }
+
+  .resume-sheet .side-column {
+    display: flex;
+    float: right;
+    width: 2.05in;
+    margin: 0 0 0.5rem 0.25in;
+    gap: 0.45rem;
+  }
+
+  .resume-sheet .side-section {
+    padding: 0.4rem 0.5rem;
+    break-inside: avoid;
+  }
+
+  .resume-sheet .skill-groups {
+    gap: 0.3rem;
+  }
+
+  .resume-sheet .skill-group dt {
+    font-size: 7pt;
+  }
+
+  .resume-sheet .skill-group dd {
+    margin-top: 0.02rem;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+
+  .resume-sheet .edu-qualification,
+  .resume-sheet .edu-institution,
+  .resume-sheet .language-item {
+    font-size: 8.5pt;
+  }
+
+  .resume-sheet .edu-range,
+  .resume-sheet .language-level {
+    font-size: 7.75pt;
+  }
+
+  /* ATS: one column, no portrait or decoration, standard headings, and visible URLs. */
+  .resume-sheet[data-layout='ats'] {
+    border-top: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.25;
+  }
+
+  .resume-sheet[data-layout='ats'] :is(.portrait-wrap, .human-only, .link-label) {
+    display: none;
+  }
+
+  .resume-sheet[data-layout='ats'] .ats-only {
+    display: block;
+  }
+
+  .resume-sheet[data-layout='ats'] :is(.link-url, .ats-text) {
+    display: inline;
+  }
+
+  .resume-sheet[data-layout='ats'] .top h1 {
+    color: var(--ink);
+  }
+
+  .resume-sheet[data-layout='ats'] :is(.summary-section, .side-section) {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0.45rem;
+  }
+
+  .resume-sheet[data-layout='ats'] .summary-heading {
+    font-size: 8.5pt;
+    padding-bottom: 0.12rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1.5px solid var(--accent);
+  }
+
+  .resume-sheet[data-layout='ats'] .side-column {
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0;
+  }
+
+  .resume-sheet[data-layout='ats'] .skill-groups {
+    display: block;
+  }
+
+  .resume-sheet[data-layout='ats'] .skill-group {
+    margin-bottom: 0.08rem;
+    font-size: 9pt;
+  }
+
+  .resume-sheet[data-layout='ats'] .skill-group :is(dt, dd) {
+    display: inline;
+    color: var(--ink);
+    font-size: 9pt;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .resume-sheet[data-layout='ats'] .skill-group dd {
+    margin-inline-start: 0.25rem;
+  }
+
+  .resume-sheet[data-layout='ats'] .role {
+    padding-inline-start: 0;
+    padding-bottom: 0.4rem;
+    background: none;
+  }
+
+  .resume-sheet[data-layout='ats'] .role-top {
+    justify-content: flex-start;
+  }
+
+  .resume-sheet[data-layout='ats'] .role li {
+    font-size: 9.25pt;
+    line-height: 1.25;
+  }
+
+  .resume-sheet[data-layout='ats'] .earlier {
+    margin: 0.3rem 0 0.45rem;
+  }
+
+  .resume-sheet[data-layout='ats'] :is(.edu-list, .language-list) {
+    display: block;
+  }
+
+  .resume-sheet[data-layout='ats'] .edu-item p {
+    display: inline;
+    font-size: 9pt;
+  }
+
+  .resume-sheet[data-layout='ats'] .language-item {
+    display: block;
+    font-size: 9pt;
+  }
+
+  .resume-sheet[data-layout='ats'] .language-level {
+    font-size: 9pt;
+  }
+}

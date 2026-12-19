@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { basename, extname, join, normalize } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, type Page } from 'playwright'
 import { parse } from 'yaml'
 import type { z } from 'astro/zod'
 import {
@@ -10,11 +10,19 @@ import {
   experienceSchema,
   fullName,
   profileSchema,
+  resumeProfileSchema,
   resumeSchema,
   skillsSchema,
+  type Profile,
 } from '../src/lib/content/schemas.ts'
 import { renderResumeDocx } from '../src/lib/resume/docx.ts'
 import { buildResume, type ResumeModel } from '../src/lib/resume/model.ts'
+import {
+  verifyDocxArtifact,
+  verifyPdfArtifact,
+  verifyRenderedResumeDom,
+  verifySocialImageArtifact,
+} from './resume-checks.ts'
 import {
   OG_IMAGE_HEIGHT,
   OG_IMAGE_PATH,
@@ -30,6 +38,8 @@ const rootDir = join(import.meta.dirname, '..')
 const distDir = join(rootDir, 'dist')
 const contentDir = join(rootDir, 'src', 'content')
 const assetsDir = join(rootDir, 'src', 'assets')
+const localDir = join(rootDir, 'profile', 'resumes')
+const fileStem = basename(RESUME_PDF_PATH, '.pdf')
 
 const MIME_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -45,63 +55,86 @@ const MIME_TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
+interface Target {
+  resume: ResumeModel
+  primary: boolean
+  /** Page in dist/ that renders this profile. */
+  route: string
+}
+
 await main()
 
 /**
  * Generates and verifies the résumé PDF, Word (.docx), and Open Graph social preview (.png)
- * artifacts inside dist/ from the local build output and normalized content model.
+ * artifacts from the local build output and normalized content model. A regular build publishes
+ * the primary profile's human PDF and Word file in dist/. With --local (`pnpm resumes`), every
+ * profile is exported in both layouts plus Word to the ignored profile/resumes/ folder.
  */
 async function main(): Promise<void> {
-  const resumeHtmlPath = join(distDir, 'resume', 'index.html')
-  if (!existsSync(resumeHtmlPath)) {
+  const local = process.argv.includes('--local')
+  if (!existsSync(join(distDir, 'resume', 'index.html'))) {
     throw new Error('Missing dist/resume/index.html. Run `astro build` before building the résumé.')
   }
 
   const profile = readContentFile('profile.yaml', profileSchema)
-  const skillsContent = readContentFile('skills.yaml', skillsSchema)
-  const resumeContent = readContentFile('resume.yaml', resumeSchema)
+  const skills = readContentFile('skills.yaml', skillsSchema).skills
+  const resume = readContentFile('resume.yaml', resumeSchema)
+  const profiles = readContentDirectory('resume-profiles', '.yaml', resumeProfileSchema)
   const experience = readContentDirectory('experience', '.yaml', experienceSchema)
   const education = readContentDirectory('education', '.yaml', educationSchema)
-  const domain = requireSiteDomain(process.env)
-  const resume = buildResume(
-    resumeContent,
-    experience,
-    education,
-    skillsContent.skills,
-    siteUrl(domain),
-  )
+  const website = siteUrl(requireSiteDomain(process.env))
+
+  const targets: Target[] = Object.entries(profiles)
+    .filter(([, data]) => local || data.primary)
+    .sort(([, a], [, b]) => Number(b.primary) - Number(a.primary))
+    .map(([id, data]) => ({
+      resume: buildResume({
+        resume,
+        profile: { id, data },
+        experience,
+        education,
+        skills,
+        website,
+      }),
+      primary: data.primary,
+      route: data.primary ? '/resume/' : `/resume/${id}/`,
+    }))
+  const primary = targets.find((target) => target.primary)
+  if (!primary) throw new Error('No primary résumé profile in src/content/resume-profiles.')
+
+  mkdirSync(join(distDir, 'resume'), { recursive: true })
+  if (local) mkdirSync(localDir, { recursive: true })
+
+  for (const target of targets) {
+    const docx = await renderResumeDocx({
+      profile,
+      resume: target.resume,
+      contactEmail: process.env.CONTACT_EMAIL,
+    })
+    if (target.primary) writeFileSync(join(distDir, RESUME_DOCX_PATH), docx)
+    if (local) writeFileSync(join(localDir, `${fileStem}-${target.resume.profileId}.docx`), docx)
+  }
+
+  const ogOutPath = join(distDir, OG_IMAGE_PATH)
+  const socialCardHtml = renderSocialCardHtml({
+    profile,
+    resume: primary.resume,
+    portraitDataUri: readAssetDataUri(profile.portrait),
+  })
+  await renderPdfsAndSocialCard(targets, local, profile, socialCardHtml, ogOutPath)
 
   const pdfOutPath = join(distDir, RESUME_PDF_PATH)
   const docxOutPath = join(distDir, RESUME_DOCX_PATH)
-  const ogOutPath = join(distDir, OG_IMAGE_PATH)
-  mkdirSync(join(distDir, 'resume'), { recursive: true })
-
-  const docxBuffer = await renderResumeDocx({
-    profile,
-    resume,
-    contactEmail: process.env.CONTACT_EMAIL,
-  })
-  writeFileSync(docxOutPath, docxBuffer)
-
-  const socialCardHtml = renderSocialCardHtml({
-    profile,
-    resume,
-    portraitDataUri: readAssetDataUri(profile.portrait),
-  })
-
-  await renderPdfAndSocialCard(pdfOutPath, ogOutPath, fullName(profile), resume, socialCardHtml)
-
-  const pdfPages = verifyPdfArtifact(pdfOutPath, resume.website, profile.links)
+  const pdfPages = verifyPdfArtifact(pdfOutPath, primary.resume.website, profile.links)
   verifyDocxArtifact(docxOutPath)
   verifySocialImageArtifact(ogOutPath)
 
-  const pdfKb = (statSync(pdfOutPath).size / 1024).toFixed(1)
-  const docxKb = (statSync(docxOutPath).size / 1024).toFixed(1)
-  const ogKb = (statSync(ogOutPath).size / 1024).toFixed(1)
+  const kb = (path: string) => (statSync(path).size / 1024).toFixed(1)
   console.log(
-    `Résumé & social artifacts ready: ${RESUME_PDF_PATH} (${pdfPages} pages, ${pdfKb} KB), ` +
-      `${RESUME_DOCX_PATH} (${docxKb} KB), ${OG_IMAGE_PATH} (${ogKb} KB).`,
+    `Résumé & social artifacts ready: ${RESUME_PDF_PATH} (${pdfPages} pages, ${kb(pdfOutPath)} KB), ` +
+      `${RESUME_DOCX_PATH} (${kb(docxOutPath)} KB), ${OG_IMAGE_PATH} (${kb(ogOutPath)} KB).`,
   )
+  if (local) console.log(`Local résumés saved in ${localDir}`)
 }
 
 function readContentFile<T extends z.ZodType>(relativePath: string, schema: T): z.infer<T> {
@@ -130,47 +163,43 @@ function readAssetDataUri(relativePath: string | undefined): string | undefined 
   return `data:${mime};base64,${readFileSync(fullPath).toString('base64')}`
 }
 
-async function renderPdfAndSocialCard(
-  pdfOutPath: string,
-  ogOutPath: string,
-  expectedName: string,
-  resume: ResumeModel,
+async function renderPdfsAndSocialCard(
+  targets: Target[],
+  local: boolean,
+  profile: Profile,
   socialCardHtml: string,
+  ogOutPath: string,
 ): Promise<void> {
   const { server, origin } = await startStaticServer(distDir)
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
-    const response = await page.goto(`${origin}/resume/`, { waitUntil: 'networkidle' })
-    if (!response || !response.ok()) {
-      throw new Error(`Failed to load /resume/ from local build server (${response?.status()})`)
+    for (const target of targets) {
+      if (!existsSync(join(distDir, target.route, 'index.html'))) {
+        throw new Error(
+          `Missing dist${target.route}index.html. Non-primary profiles are built by \`pnpm resumes\`.`,
+        )
+      }
+      await loadPage(page, `${origin}${target.route}`)
+      for (const layout of local ? (['human', 'ats'] as const) : (['human'] as const)) {
+        await page.evaluate((value) => {
+          document.querySelector('.resume-sheet')?.setAttribute('data-layout', value)
+        }, layout)
+        await verifyRenderedResumeDom(page, fullName(profile), target.resume, profile, layout)
+
+        const pdf = await page.pdf({
+          format: 'Letter',
+          printBackground: true,
+          preferCSSPageSize: true,
+        })
+        const suffix = layout === 'ats' ? '-ats' : ''
+        const filename = `${fileStem}-${target.resume.profileId}${suffix}.pdf`
+        const pages = verifyPdfArtifact(filename, target.resume.website, profile.links, pdf)
+        if (target.primary && layout === 'human') writeFileSync(join(distDir, RESUME_PDF_PATH), pdf)
+        if (local) writeFileSync(join(localDir, filename), pdf)
+        console.log(`${filename} (${pages} pages)`)
+      }
     }
-
-    await page.evaluate(async () => {
-      await document.fonts.ready
-      const images = Array.from(document.images)
-      await Promise.all(
-        images.map((img) =>
-          img.complete
-            ? Promise.resolve()
-            : new Promise<void>((resolve, reject) => {
-                img.addEventListener('load', () => resolve(), { once: true })
-                img.addEventListener('error', () => reject(new Error(`Image failed: ${img.src}`)), {
-                  once: true,
-                })
-              }),
-        ),
-      )
-    })
-
-    await verifyRenderedResumeDom(page, expectedName, resume)
-
-    await page.pdf({
-      path: pdfOutPath,
-      format: 'Letter',
-      printBackground: true,
-      preferCSSPageSize: true,
-    })
 
     const socialContext = await browser.newContext({
       viewport: { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT },
@@ -190,57 +219,6 @@ async function renderPdfAndSocialCard(
   } finally {
     await browser.close()
     await closeServer(server)
-  }
-}
-
-async function verifyRenderedResumeDom(
-  page: import('playwright').Page,
-  expectedName: string,
-  resume: ResumeModel,
-): Promise<void> {
-  const h1 = (await page.locator('h1').textContent())?.trim()
-  if (h1 !== expectedName) {
-    throw new Error(`Résumé h1 mismatch: expected "${expectedName}", got "${h1 ?? ''}"`)
-  }
-
-  const websiteHref = await page
-    .locator(`.contact a[href="${resume.website}"]`)
-    .getAttribute('href')
-  if (websiteHref !== resume.website) {
-    throw new Error(`Résumé is missing website link ${resume.website}`)
-  }
-
-  const bodyText = (await page.locator('main').textContent()) ?? ''
-  for (const heading of ['Summary', 'Experience', 'Education', 'Core skills', 'Languages']) {
-    if (!bodyText.includes(heading)) {
-      throw new Error(`Résumé DOM is missing section heading "${heading}"`)
-    }
-  }
-  for (const role of resume.roles) {
-    if (
-      !bodyText.includes(role.employer) ||
-      !bodyText.includes(role.title) ||
-      !bodyText.includes(role.range)
-    ) {
-      throw new Error(`Résumé DOM is missing role "${role.title}, ${role.employer}"`)
-    }
-  }
-
-  await page.emulateMedia({ media: 'print' })
-  await page.setViewportSize({ width: 700, height: 950 })
-  const overflowingSkill = await page.evaluate(() => {
-    for (const item of document.querySelectorAll<HTMLElement>('.skill-item')) {
-      const itemRect = item.getBoundingClientRect()
-      const badge = item.querySelector<HTMLElement>('.skill-duration')
-      if (item.scrollWidth > item.clientWidth + 1) return item.textContent?.trim() ?? 'unknown'
-      if (badge && badge.getBoundingClientRect().right > itemRect.right) {
-        return item.textContent?.trim() ?? 'unknown'
-      }
-    }
-    return null
-  })
-  if (overflowingSkill) {
-    throw new Error(`Résumé skill item overflows in print layout: "${overflowingSkill}"`)
   }
 }
 
@@ -269,75 +247,32 @@ function startStaticServer(root: string): Promise<{ server: Server; origin: stri
   })
 }
 
+async function loadPage(page: Page, url: string): Promise<void> {
+  const response = await page.goto(url, { waitUntil: 'networkidle' })
+  if (!response || !response.ok()) {
+    throw new Error(`Failed to load ${url} from local build server (${response?.status()})`)
+  }
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all(
+      Array.from(document.images).map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((resolve, reject) => {
+              img.addEventListener('load', () => resolve(), { once: true })
+              img.addEventListener('error', () => reject(new Error(`Image failed: ${img.src}`)), {
+                once: true,
+              })
+            }),
+      ),
+    )
+  })
+  await page.emulateMedia({ media: 'print' })
+  await page.setViewportSize({ width: 700, height: 950 })
+}
+
 function closeServer(server: Server): Promise<void> {
   return new Promise((resolve, reject) => {
     server.close((err) => (err ? reject(err) : resolve()))
   })
-}
-
-function verifyPdfArtifact(
-  pdfPath: string,
-  websiteUrl: string,
-  links: { label: string; url: string }[],
-): number {
-  const bytes = readFileSync(pdfPath)
-  const raw = bytes.toString('latin1')
-  if (!raw.startsWith('%PDF-')) {
-    throw new Error(`Invalid PDF header in ${pdfPath}`)
-  }
-
-  const pageMatches = raw.match(/\/Type\s*\/Page\b(?!s)/g) ?? []
-  const pageCount = pageMatches.length
-  if (pageCount < 1 || pageCount > 2) {
-    throw new Error(`Expected résumé PDF to be 1–2 pages, got ${pageCount} pages`)
-  }
-
-  for (const expectedUrl of [websiteUrl, ...links.map((l) => l.url)]) {
-    const normalized = new URL(expectedUrl).href
-    if (!raw.includes(`/URI (${expectedUrl})`) && !raw.includes(`/URI (${normalized})`)) {
-      throw new Error(`Résumé PDF is missing clickable link annotation for ${expectedUrl}`)
-    }
-  }
-
-  return pageCount
-}
-
-function verifyDocxArtifact(docxPath: string): void {
-  const bytes = readFileSync(docxPath)
-  // A .docx file is an Office Open XML ZIP archive starting with PK\x03\x04.
-  if (
-    bytes.length < 1024 ||
-    bytes[0] !== 0x50 ||
-    bytes[1] !== 0x4b ||
-    bytes[2] !== 0x03 ||
-    bytes[3] !== 0x04
-  ) {
-    throw new Error(`Invalid .docx archive at ${docxPath}`)
-  }
-}
-
-function verifySocialImageArtifact(pngPath: string): void {
-  const bytes = readFileSync(pngPath)
-  // PNG signature (\x89PNG\r\n\x1a\n) followed by an IHDR chunk with big-endian width and height.
-  if (
-    bytes.length < 24 ||
-    bytes[0] !== 0x89 ||
-    bytes[1] !== 0x50 ||
-    bytes[2] !== 0x4e ||
-    bytes[3] !== 0x47
-  ) {
-    throw new Error(`Invalid PNG header at ${pngPath}`)
-  }
-  const width = bytes.readUInt32BE(16)
-  const height = bytes.readUInt32BE(20)
-  if (width !== OG_IMAGE_WIDTH || height !== OG_IMAGE_HEIGHT) {
-    throw new Error(
-      `Expected ${OG_IMAGE_PATH} to be ${OG_IMAGE_WIDTH}x${OG_IMAGE_HEIGHT}, got ${width}x${height}`,
-    )
-  }
-  if (bytes.length > 300 * 1024) {
-    throw new Error(
-      `${OG_IMAGE_PATH} exceeds WhatsApp's 300 KB link-preview threshold (${bytes.length} bytes)`,
-    )
-  }
 }

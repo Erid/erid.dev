@@ -1,0 +1,17 @@
+entry: Senior
+label: Senior Full-Stack Engineer
+primary: false
+headline: Senior Full-Stack Engineer | TypeScript, React, Node.js & AWS
+summary: Full-stack engineer with 15+ years building web and mobile products. Built a speech therapy
+  platform from the ground up with TypeScript, React, Node.js, and AWS. Automated reporting and
+  compliance tasks, reducing the time therapists spent on them by an estimated 80%.
+skills:
+  - languages
+  - frontend
+  - backend
+  - cloud
+  - data
+  - testing
+  - ai
+portraitInPdf: false
+roles: []

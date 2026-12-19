@@ -1,0 +1,19 @@
+entry: Staff
+label: Staff Software Engineer
+primary: true
+headline: Staff Software Engineer | Full-Stack Architecture, TypeScript & AWS
+summary: Hands-on engineer with 15+ years building web and mobile products, with roles as CTO, team
+  lead, and software architect. Designed a Node.js microservices architecture adopted across teams.
+  As Empat Speech’s first engineer, owned the platform from architecture to production, including AI
+  workflows that cut therapists’ reporting time by an estimated 80%.
+skills:
+  - architecture
+  - messaging
+  - languages
+  - backend
+  - frontend
+  - cloud
+  - data
+  - ai
+portraitInPdf: false
+roles: []

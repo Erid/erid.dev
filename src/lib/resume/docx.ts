@@ -9,7 +9,13 @@ import {
   TextRun,
 } from 'docx'
 import { fullName, type Profile } from '../content/schemas.ts'
-import type { ResumeEducation, ResumeModel, ResumeRole } from './model.ts'
+import {
+  displayUrl,
+  type ResumeEducation,
+  type ResumeModel,
+  type ResumeRole,
+  splitPrintedRoles,
+} from './model.ts'
 
 export interface ResumeDocxInput {
   profile: Profile
@@ -52,7 +58,7 @@ export async function renderResumeDocx({
       spacing: { after: 80 },
       children: [
         new TextRun({
-          text: profile.headline,
+          text: resume.headline,
           bold: true,
           font: FONT,
           size: 23,
@@ -68,18 +74,40 @@ export async function renderResumeDocx({
     }),
   ]
 
-  if (resume.skillDetails.length > 0) {
-    const skillLabels = resume.skillDetails.map((skill) => skill.name)
+  if (resume.skillGroups.length > 0) {
     children.push(
-      sectionHeading('Core skills'),
-      new Paragraph({
-        spacing: { after: 140, line: 276 },
-        children: [bodyRun(skillLabels.join(' · '))],
-      }),
+      sectionHeading('Skills'),
+      ...resume.skillGroups.map(
+        (group, index) =>
+          new Paragraph({
+            spacing: { after: index === resume.skillGroups.length - 1 ? 140 : 30, line: 264 },
+            children: [
+              bodyRun(`${group.label}: `, { bold: true }),
+              bodyRun(group.items.join(', ')),
+            ],
+          }),
+      ),
     )
   }
 
-  children.push(sectionHeading('Experience'), ...resume.roles.flatMap(buildRoleParagraphs))
+  const { full, brief } = splitPrintedRoles(resume.roles)
+  children.push(sectionHeading('Experience'), ...full.flatMap(buildRoleParagraphs))
+  if (brief.length > 0) {
+    children.push(
+      sectionHeading('Earlier experience'),
+      ...brief.map(
+        (role) =>
+          new Paragraph({
+            spacing: { after: 30 },
+            children: [
+              bodyRun(role.title, { bold: true }),
+              bodyRun(`, ${role.employer}`),
+              mutedRun(` · ${role.range}`),
+            ],
+          }),
+      ),
+    )
+  }
 
   if (resume.education.length > 0) {
     children.push(sectionHeading('Education'), ...resume.education.map(buildEducationParagraph))
@@ -132,8 +160,8 @@ function buildContactParagraphs(
   }
 
   const linkParts: ParagraphChild[][] = [
-    [linkRun(website, website)],
-    ...profile.links.map((link) => [linkRun(link.label, link.url)]),
+    [linkRun(displayUrl(website), website)],
+    ...profile.links.map((link) => [linkRun(displayUrl(link.url), link.url)]),
   ]
   const linksRow: ParagraphChild[] = []
   for (const [index, part] of linkParts.entries()) {

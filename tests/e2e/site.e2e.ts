@@ -174,6 +174,20 @@ describe('production site', () => {
     await page.close()
   })
 
+  it('shows every résumé role in full on screen and condenses older ones only in print', async () => {
+    const page = await browser.newPage()
+    await page.goto(`${origin}/resume/`)
+    const brief = page.locator('.role[data-print-detail="brief"]')
+    assert.ok((await brief.count()) > 0, 'expected roles condensed for print')
+    assert.ok(await brief.first().locator('li, .role-description').first().isVisible())
+    assert.equal(await page.getByRole('heading', { name: 'Earlier experience' }).isVisible(), false)
+
+    await page.emulateMedia({ media: 'print' })
+    assert.equal(await brief.first().isVisible(), false)
+    assert.ok(await page.getByRole('heading', { name: 'Earlier experience' }).isVisible())
+    await page.close()
+  })
+
   it('opens the header résumé format dropdown above main content to download DOCX', async () => {
     const page = await browser.newPage()
     await page.goto(origin)

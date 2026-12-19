@@ -6,6 +6,7 @@ import {
   postSchema,
   profileSchema,
   projectSchema,
+  resumeProfileSchema,
   resumeSchema,
   skillsSchema,
 } from './lib/content/schemas.ts'
@@ -24,6 +25,11 @@ const skills = defineCollection({
 const resume = defineCollection({
   loader: glob({ pattern: 'resume.yaml', base: './src/content' }),
   schema: resumeSchema,
+})
+
+const resumeProfiles = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/resume-profiles' }),
+  schema: resumeProfileSchema,
 })
 
 const experience = defineCollection({
@@ -46,4 +52,13 @@ const posts = defineCollection({
   schema: postSchema,
 })
 
-export const collections = { profile, skills, resume, experience, education, projects, posts }
+export const collections = {
+  profile,
+  skills,
+  resume,
+  resumeProfiles,
+  experience,
+  education,
+  projects,
+  posts,
+}

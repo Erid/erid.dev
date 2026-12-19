@@ -1,6 +1,6 @@
-entry: (catch) health — Sr. Full Stack Engineer
+entry: (catch) health — Senior Full Stack Engineer
 employer: (catch) health
-title: Sr. Full Stack Engineer
+title: Senior Full Stack Engineer
 start: 2022-09
 end: 2023-12
 location: Remote
@@ -29,6 +29,7 @@ technologies:
   - Software Architecture
   - Cursor
   - tRPC
+  - AWS Lambda
 links: []
 caseStudy:
   published: false

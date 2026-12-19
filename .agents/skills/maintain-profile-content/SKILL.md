@@ -33,11 +33,15 @@ names (`pnpm test` checks this).
   and need alt text.
 - **Add an article:** create `src/content/posts/<slug>.md` with frontmatter and Markdown body; clear
   `draft` when ready.
-- **Update core skills:** edit `src/content/skills.yaml`; both the homepage and the résumé (web, PDF,
-  and Word) read from this list.
+- **Update core skills:** edit `src/content/skills.yaml` for the homepage and social preview. The
+  résumé's grouped skills are the `skillCategories` in `src/content/resume.yaml`.
 - **Update contact & scheduling:** edit `src/content/profile.yaml` to update `links` (GitHub, LinkedIn)
   or `schedulingUrl` (Google Calendar, Calendly, etc.).
-- **Change the résumé:** edit `src/content/resume.yaml`; the website and PDF read the same model.
+- **Change the résumé:** shared role order, print detail (`full`, `brief`, `hidden`), the skill
+  catalog, and education live in `src/content/resume.yaml`. Headlines, summaries, skill-category
+  order, and per-role overrides live in `src/content/resume-profiles/`; the `primary` profile is
+  the public one. Every résumé skill must already appear in a published role. The website, PDFs,
+  and Word files read the same model.
 
 ## Verify
 

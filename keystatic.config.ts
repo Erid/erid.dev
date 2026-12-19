@@ -65,6 +65,24 @@ const caseStudy = () =>
     { label: 'Case study' },
   )
 
+const PRINT_DETAIL_LABELS = {
+  '': 'Same as the shared résumé',
+  full: 'Full: title, employer, dates, and bullets',
+  brief: 'Brief: listed under Earlier experience',
+  hidden: 'Hidden: left out of the PDF',
+} as const
+
+// Print detail only changes the PDF; the website always shows every role in full.
+const printDetail = <const T extends keyof typeof PRINT_DETAIL_LABELS>(
+  values: readonly T[],
+  defaultValue: T,
+) =>
+  fields.select({
+    label: 'Detail in the PDF',
+    options: values.map((value) => ({ label: PRINT_DETAIL_LABELS[value], value })),
+    defaultValue,
+  })
+
 const monthPattern = {
   regex: /^\d{4}-(0[1-9]|1[0-2])$/,
   message: 'Use YYYY-MM, for example 2023-12',
@@ -125,11 +143,6 @@ export default config({
       path: 'src/content/resume',
       format: 'yaml',
       schema: {
-        summary: fields.text({
-          label: 'Professional summary',
-          multiline: true,
-          validation: { isRequired: true },
-        }),
         roles: fields.array(
           fields.object({
             experience: fields.relationship({
@@ -137,11 +150,32 @@ export default config({
               collection: 'experience',
               validation: { isRequired: true },
             }),
+            printDetail: printDetail(['full', 'brief', 'hidden'], 'full'),
             bullets: textList('Résumé-specific bullets (blank = use the role’s contributions)'),
           }),
           {
-            label: 'Roles, in display order',
+            label: 'Roles, in display order (shared by every profile)',
             itemLabel: (props) => props.fields.experience.value ?? 'Role',
+          },
+        ),
+        skillCategories: fields.array(
+          fields.object({
+            id: fields.text({
+              label: 'ID (lowercase, used by profiles)',
+              validation: {
+                isRequired: true,
+                pattern: {
+                  regex: /^[a-z0-9-]+$/,
+                  message: 'Use lowercase letters, digits, and dashes',
+                },
+              },
+            }),
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            items: textList('Skills (each must appear in a published role)'),
+          }),
+          {
+            label: 'Skill categories',
+            itemLabel: (props) => props.fields.label.value || 'Category',
           },
         ),
         education: fields.array(
@@ -203,6 +237,47 @@ export default config({
         links: links('Links'),
         caseStudy: caseStudy(),
         published: fields.checkbox({ label: 'Published', defaultValue: true }),
+      },
+    }),
+    resumeProfiles: collection({
+      label: 'Résumé profiles',
+      path: 'src/content/resume-profiles/*',
+      slugField: 'entry',
+      format: 'yaml',
+      schema: {
+        entry: fields.slug({ name: { label: 'Entry name (file name becomes the profile ID)' } }),
+        label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+        primary: fields.checkbox({
+          label: 'Primary (public) profile',
+          description: 'Exactly one profile is primary; it is the résumé on the website.',
+          defaultValue: false,
+        }),
+        headline: fields.text({ label: 'Headline', validation: { isRequired: true } }),
+        summary: fields.text({
+          label: 'Summary',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        skills: textList('Skill category IDs, in display order'),
+        portraitInPdf: fields.checkbox({
+          label: 'Show the portrait in the PDF',
+          defaultValue: false,
+        }),
+        roles: fields.array(
+          fields.object({
+            experience: fields.relationship({
+              label: 'Experience entry',
+              collection: 'experience',
+              validation: { isRequired: true },
+            }),
+            printDetail: printDetail(['', 'full', 'brief', 'hidden'], ''),
+            bullets: textList('Profile-specific bullets (blank = use the shared wording)'),
+          }),
+          {
+            label: 'Role overrides',
+            itemLabel: (props) => props.fields.experience.value ?? 'Role',
+          },
+        ),
       },
     }),
     projects: collection({

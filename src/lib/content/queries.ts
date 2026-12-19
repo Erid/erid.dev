@@ -1,4 +1,5 @@
 import { getCollection, getEntry } from 'astro:content'
+import { buildResume, type ResumeModel } from '../resume/model.ts'
 import {
   compareProjects,
   type Education,
@@ -7,6 +8,7 @@ import {
   type Profile,
   type Project,
   type Resume,
+  type ResumeProfile,
   type Skill,
 } from './schemas.ts'
 
@@ -29,6 +31,30 @@ export async function getResumeContent(): Promise<Resume> {
   const entry = await getEntry('resume', 'resume')
   if (!entry) throw new Error('Missing résumé content: src/content/resume.yaml')
   return entry.data
+}
+
+/** Résumé profiles, primary first. Content checks guarantee exactly one primary. */
+export async function getResumeProfiles(): Promise<Entry<ResumeProfile>[]> {
+  const entries = await getCollection('resumeProfiles')
+  return entries
+    .map(({ id, data }) => ({ id, data }))
+    .sort((a, b) => Number(b.data.primary) - Number(a.data.primary) || a.id.localeCompare(b.id))
+}
+
+/** Composes one profile's résumé (the primary one when no id is given). */
+export async function getResumeModel(website: string, profileId?: string): Promise<ResumeModel> {
+  const [resume, profiles, experience, education, skills] = await Promise.all([
+    getResumeContent(),
+    getResumeProfiles(),
+    getAllExperienceById(),
+    getEducationById(),
+    getSkills(),
+  ])
+  const profile = profileId
+    ? profiles.find((entry) => entry.id === profileId)
+    : profiles.find((entry) => entry.data.primary)
+  if (!profile) throw new Error(`Missing résumé profile: ${profileId ?? 'primary'}`)
+  return buildResume({ resume, profile, experience, education, skills, website })
 }
 
 /** Published roles, most recent first. */

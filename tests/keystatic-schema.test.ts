@@ -7,6 +7,7 @@ import {
   postSchema,
   profileSchema,
   projectSchema,
+  resumeProfileSchema,
   resumeSchema,
   skillsSchema,
 } from '../src/lib/content/schemas.ts'
@@ -17,6 +18,7 @@ const pairs = [
   ['profile', keystatic.singletons?.profile, profileSchema, []],
   ['skills', keystatic.singletons?.skills, skillsSchema, []],
   ['resume', keystatic.singletons?.resume, resumeSchema, []],
+  ['resumeProfiles', keystatic.collections?.resumeProfiles, resumeProfileSchema, []],
   ['experience', keystatic.collections?.experience, experienceSchema, []],
   ['education', keystatic.collections?.education, educationSchema, []],
   ['projects', keystatic.collections?.projects, projectSchema, []],

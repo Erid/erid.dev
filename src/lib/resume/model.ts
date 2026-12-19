@@ -1,9 +1,17 @@
 import { currentYearMonth, formatRange, formatRoleDuration } from '../content/dates.ts'
-import type { Education, Experience, Resume, Skill } from '../content/schemas.ts'
-import { buildSkillSummaries } from '../content/skills.ts'
+import type {
+  Education,
+  Experience,
+  PrintDetail,
+  Resume,
+  ResumeProfile,
+  Skill,
+} from '../content/schemas.ts'
 
 export interface ResumeRole {
   id: string
+  /** Print-only: `brief` roles collapse into "Earlier experience", `hidden` ones are left out. */
+  printDetail: PrintDetail
   title: string
   employer: string
   location: string | undefined
@@ -20,52 +28,75 @@ export interface ResumeEducation {
   range: string
 }
 
-export interface ResumeSkill {
-  name: string
-  duration: string | undefined
+export interface ResumeSkillGroup {
+  label: string
+  items: string[]
 }
 
 export interface ResumeModel {
-  website: string
+  profileId: string
+  headline: string
   summary: string
+  portraitInPdf: boolean
+  website: string
+  skillGroups: ResumeSkillGroup[]
   roles: ResumeRole[]
   education: ResumeEducation[]
+  /** Core skills from skills.yaml, used by the social preview card. */
   skills: string[]
-  skillDetails: ResumeSkill[]
+}
+
+export interface ResumeSources {
+  resume: Resume
+  profile: { id: string; data: ResumeProfile }
+  experience: Record<string, Experience>
+  education: Record<string, Education>
+  skills: readonly Skill[]
+  website: string
+  nowMonth?: string
 }
 
 /**
- * Builds the curated résumé from the same normalized records the website uses. Résumé-specific
- * bullets are an editorial view over a role, not a second employment history.
+ * Builds one résumé profile (for example Staff or Senior) from the shared base and the same
+ * normalized records the website uses. A profile only re-orders and re-words verified facts:
+ * its headline, summary, skill-category order, and per-role print detail or bullets.
  */
-export function buildResume(
-  resume: Resume,
-  experience: Record<string, Experience>,
-  education: Record<string, Education>,
-  skills: readonly Skill[],
-  website: string,
-  nowMonth: string = currentYearMonth(),
-): ResumeModel {
-  const publishedExperience = Object.entries(experience)
-    .filter(([, entry]) => entry.published)
-    .map(([id, data]) => ({ id, data }))
-  const skillSummaries = buildSkillSummaries(skills, publishedExperience, [], nowMonth)
+export function buildResume({
+  resume,
+  profile,
+  experience,
+  education,
+  skills,
+  website,
+  nowMonth = currentYearMonth(),
+}: ResumeSources): ResumeModel {
+  const overrides = new Map(profile.data.roles.map((role) => [role.experience, role]))
+  const categories = new Map(resume.skillCategories.map((category) => [category.id, category]))
 
   return {
+    profileId: profile.id,
+    headline: profile.data.headline,
+    summary: profile.data.summary,
+    portraitInPdf: profile.data.portraitInPdf,
     website,
-    summary: resume.summary,
+    skillGroups: profile.data.skills.flatMap((id) => {
+      const category = categories.get(id)
+      return category ? [{ label: category.label, items: category.items }] : []
+    }),
     roles: resume.roles.flatMap((role) => {
       const entry = experience[role.experience]
       if (!entry?.published) return []
+      const override = overrides.get(role.experience)
       return [
         {
           id: role.experience,
+          printDetail: override?.printDetail ?? role.printDetail,
           title: entry.title,
           employer: entry.employer,
           location: entry.location,
           range: formatRange(entry.start, entry.end),
           duration: formatRoleDuration(entry.start, entry.end, nowMonth),
-          bullets: role.bullets.length > 0 ? role.bullets : entry.contributions,
+          bullets: firstNonEmpty(override?.bullets, role.bullets, entry.contributions),
           technologies: entry.technologies,
         },
       ]
@@ -84,9 +115,26 @@ export function buildResume(
       ]
     }),
     skills: skills.map((skill) => skill.name),
-    skillDetails: skillSummaries.map((summary) => ({
-      name: summary.name,
-      duration: summary.totalMonths > 0 ? summary.approximateDuration : undefined,
-    })),
   }
+}
+
+/** Roles shown in full in print, and the ones condensed into "Earlier experience". */
+export function splitPrintedRoles(roles: readonly ResumeRole[]): {
+  full: ResumeRole[]
+  brief: ResumeRole[]
+} {
+  return {
+    full: roles.filter((role) => role.printDetail === 'full'),
+    brief: roles.filter((role) => role.printDetail === 'brief'),
+  }
+}
+
+/** A URL as people type it ("github.com/name"), so parsers that read only text still get it. */
+export function displayUrl(url: string): string {
+  const { host, pathname } = new URL(url)
+  return `${host.replace(/^www\./, '')}${pathname.replace(/\/$/, '')}`
+}
+
+function firstNonEmpty(...lists: (string[] | undefined)[]): string[] {
+  return lists.find((list) => list && list.length > 0) ?? []
 }

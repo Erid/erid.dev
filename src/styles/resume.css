@@ -1,0 +1,365 @@
+/*
+ * Résumé sheet: screen styles and the defaults shared with print (resume-print.css).
+ * Nothing inside the sheet is positioned: Chrome writes a PDF's text in paint order, and positioned
+ * boxes paint last, which put page-two roles after "Earlier experience" in the text that ATS
+ * parsers read. The timeline is drawn with backgrounds for the same reason.
+ */
+
+.resume-page {
+  padding-block: var(--space-6);
+}
+
+.resume-sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Layout-specific blocks; resume-print.css reveals them for the matching PDF. */
+.resume-sheet .print-only,
+.resume-sheet .ats-only,
+.resume-sheet .link-url,
+.resume-sheet .ats-text {
+  display: none;
+}
+
+.resume-sheet .human-only {
+  display: contents;
+}
+
+.resume-sheet .top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.resume-sheet .identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.resume-sheet .portrait-wrap {
+  flex-shrink: 0;
+}
+
+.resume-sheet .portrait-wrap .portrait {
+  width: clamp(4.75rem, 9.5vw, 5.75rem);
+  border-width: 2px;
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.resume-sheet .identity-text {
+  min-width: 0;
+}
+
+.resume-sheet .top h1 {
+  margin-bottom: 0.1rem;
+  font-size: clamp(1.75rem, 1.45rem + 1.4vw, 2.35rem);
+  letter-spacing: -0.02em;
+}
+
+.resume-sheet .headline {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-strong);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.resume-sheet .contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: var(--step--1);
+}
+
+.resume-sheet .contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resume-sheet .contact-row li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.resume-sheet .contact-row li:not(:last-child)::after {
+  content: '·';
+  margin-inline: 0.5rem;
+  color: var(--ink-muted);
+}
+
+.resume-sheet .summary-section {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.resume-sheet .summary-heading {
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  border: 0;
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-sheet .summary-prose {
+  margin: 0;
+  max-width: none;
+  line-height: 1.55;
+}
+
+.resume-sheet .resume-columns {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .resume-sheet .top {
+    flex-wrap: nowrap;
+  }
+
+  .resume-sheet .resume-columns {
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
+  }
+
+  .resume-sheet .main-column {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .resume-sheet .side-column {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 38rem) {
+  .resume-sheet .identity {
+    align-items: flex-start;
+  }
+}
+
+.resume-sheet .experience-section h2,
+.resume-sheet .side-section h2 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Each role draws its own slice of the timeline: dot, a ring that breaks the line, and the line. */
+.resume-sheet .role {
+  --dot-top: 0.38rem;
+  padding-inline-start: 1.25rem;
+  padding-bottom: var(--space-5);
+  background:
+    radial-gradient(circle, var(--accent) 3.5px, transparent 4px) 0 var(--dot-top) / 8px 8px
+      no-repeat,
+    radial-gradient(circle, var(--surface) 6.5px, transparent 7px) -3px calc(var(--dot-top) - 3px) /
+      14px 14px no-repeat,
+    linear-gradient(var(--line), var(--line)) 3px 0 / 2px 100% no-repeat;
+}
+
+.resume-sheet .role:first-child {
+  background-position:
+    0 var(--dot-top),
+    -3px calc(var(--dot-top) - 3px),
+    3px var(--dot-top);
+}
+
+.resume-sheet .role:last-child {
+  padding-bottom: 0;
+}
+
+.resume-sheet .role-header {
+  margin-bottom: var(--space-2);
+}
+
+.resume-sheet .role-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.resume-sheet .role h3 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.resume-sheet .role-company {
+  margin: 0.1rem 0 0;
+  font-size: var(--step-0);
+  line-height: 1.35;
+}
+
+.resume-sheet .employer {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.resume-sheet .location {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.resume-sheet .range {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.resume-sheet .role-description {
+  margin: 0;
+}
+
+.resume-sheet .role ul {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+}
+
+.resume-sheet .role li {
+  margin-bottom: 0.25rem;
+}
+
+.resume-sheet .role li::marker {
+  color: var(--accent);
+}
+
+.resume-sheet .earlier {
+  margin-top: 1rem;
+}
+
+.resume-sheet .earlier p {
+  margin: 0.25rem 0;
+  max-width: none;
+}
+
+.resume-sheet .side-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.resume-sheet .side-section {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.resume-sheet .side-section h2 {
+  margin-bottom: var(--space-3);
+}
+
+/* Skills: a small category label over one wrapped, comma-separated line of items. */
+.resume-sheet .skill-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.resume-sheet .skill-group dt {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.resume-sheet .skill-group dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.resume-sheet .skill {
+  white-space: nowrap;
+}
+
+.resume-sheet .edu-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.resume-sheet .edu-item p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.resume-sheet .edu-qualification {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: var(--step--1);
+}
+
+.resume-sheet .edu-institution {
+  color: var(--ink-muted);
+  font-weight: 500;
+  font-size: var(--step--1);
+}
+
+.resume-sheet .edu-range {
+  font-size: 0.78rem;
+  margin-top: 0.1rem;
+}
+
+.resume-sheet .language-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.resume-sheet .language-item {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.resume-sheet .language-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.resume-sheet .language-level {
+  font-size: 0.78rem;
+}

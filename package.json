@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node --env-file-if-exists=.env scripts/build-resume.ts",
+    "resumes": "SITE_DOMAIN=${SITE_DOMAIN:-erid.dev} RESUME_ALL_PROFILES=1 astro build && SITE_DOMAIN=${SITE_DOMAIN:-erid.dev} node --env-file-if-exists=.env scripts/build-resume.ts --local",
     "preview": "astro preview",
     "test:e2e": "node --test \"tests/e2e/*.e2e.ts\"",
     "verify:build": "node --env-file-if-exists=.env scripts/verify-build.ts",

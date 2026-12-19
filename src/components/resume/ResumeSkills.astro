@@ -1,0 +1,35 @@
+---
+import type { ResumeSkillGroup } from '../../lib/resume/model.ts'
+
+interface Props {
+  groups: ResumeSkillGroup[]
+}
+
+const { groups } = Astro.props
+---
+
+{groups.length > 0 && (
+  <section class="side-section skills-section" aria-labelledby="skills-heading">
+    <h2 id="skills-heading">Skills</h2>
+    <dl class="skill-groups">
+      {groups.map((group) => (
+        <div class="skill-group">
+          {/* The colon is real text so the ATS copy reads "Frontend: React, …". */}
+          <dt>
+            {group.label}
+            <span class="ats-text">{': '}</span>
+          </dt>
+          {/* Items keep their names on one line ("Amazon SQS"); lines break after commas. */}
+          <dd>
+            {group.items.map((item, index) => (
+              <Fragment>
+                <span class="skill">{item}</span>
+                {index < group.items.length - 1 && ', '}
+              </Fragment>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}

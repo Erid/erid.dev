@@ -136,19 +136,60 @@ export const postSchema = z.object({
   draft: z.boolean().default(true),
 })
 
+// How much of a role the printed résumé shows. The website always shows every role in full;
+// `brief` keeps only title, employer, and dates in print, and `hidden` drops it from print.
+const printDetail = z.enum(['full', 'brief', 'hidden'])
+
+/** Shared résumé base: role order, print detail, the skill catalog, and education. */
 export const resumeSchema = z.object({
-  summary: z.string().min(1),
   // Order here is the order shown on the résumé.
   roles: z
     .array(
       z.object({
         experience: z.string().min(1),
+        printDetail: printDetail.default('full'),
         // Résumé-specific wording; when empty the role's own contributions are used.
-        bullets: z.array(z.string().min(1)).default([]),
+        bullets: textList,
       }),
     )
     .min(1),
-  education: z.array(z.string().min(1)).default([]),
+  // Each item must be backed by a published role's technologies or contributions.
+  skillCategories: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/, 'Use lowercase letters, digits, and dashes'),
+        label: z.string().min(1),
+        items: z.array(z.string().min(1)).min(1),
+      }),
+    )
+    .default([]),
+  education: textList,
+})
+
+/**
+ * A résumé profile (for example Staff or Senior) tailors the shared base: its own headline,
+ * summary, skill-category order, and optional per-role overrides. The primary profile is the
+ * public one; the others are only rendered for local exports.
+ */
+export const resumeProfileSchema = z.object({
+  entry: z.string().min(1),
+  label: z.string().min(1),
+  primary: z.boolean().default(false),
+  headline: z.string().min(1),
+  summary: z.string().min(1),
+  // Category ids from resume.skillCategories, in display order.
+  skills: z.array(z.string().min(1)).min(1),
+  // US-market résumés usually omit photos, so printed copies leave it out unless enabled.
+  portraitInPdf: z.boolean().default(false),
+  roles: z
+    .array(
+      z.object({
+        experience: z.string().min(1),
+        printDetail: optional(printDetail),
+        bullets: textList,
+      }),
+    )
+    .default([]),
 })
 
 export type Profile = z.infer<typeof profileSchema>
@@ -187,4 +228,6 @@ export type Education = z.infer<typeof educationSchema>
 export type Project = z.infer<typeof projectSchema>
 export type Post = z.infer<typeof postSchema>
 export type Resume = z.infer<typeof resumeSchema>
+export type ResumeProfile = z.infer<typeof resumeProfileSchema>
+export type PrintDetail = z.infer<typeof printDetail>
 export type CaseStudy = z.infer<typeof caseStudySchema>

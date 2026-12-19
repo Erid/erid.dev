@@ -6,18 +6,18 @@ end: 2016-08
 location: Santa Ana, Costa Rica
 employmentType: Full-time
 contributions:
-  - >-
-    Provided technical leadership for a product release with an established
-    deadline.
-  - >-
-    Introduced React as the main rendering library and a Node.js and GraphQL
-    microservices architecture.
+  - Led a team of about five building a European-market version of an existing US product, with
+    real-time betting odds and play-by-play updates.
+  - Set the product's React foundation, then started the Node.js and GraphQL microservices
+    architecture that other teams later adopted.
 technologies:
   - React
   - Node.js
   - GraphQL
   - Software Architecture
+  - Microservices
   - PostgreSQL
+  - MySQL
 links: []
 caseStudy:
   published: false

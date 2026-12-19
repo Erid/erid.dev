@@ -5,18 +5,18 @@ start: 2023-12
 end: 2026-11
 location: Remote
 contributions:
-  - As the first engineering hire, designed and built a live speech therapy platform with input
-    from therapists. Owned architecture, infrastructure, and delivery for a product used by about
-    10 therapists across roughly 15 schools.
-  - Automated reporting and compliance workflows, cutting time spent on those tasks by an estimated
-    80%. Therapists who had spent hours writing a clinical report could review a Claude-generated
-    draft in minutes and check its claims against linked session records.
+  - As the first engineering hire, worked with therapists to design and build a speech therapy
+    platform used across roughly 15 schools. Owned architecture, infrastructure, and delivery
+    using TypeScript, React, Node.js, and AWS.
+  - Automated clinical reporting and compliance with Claude, cutting therapists’ time on those tasks
+    by an estimated 80%. Drafts linked each claim to session records, so therapists could review a
+    report in minutes instead of writing it for hours.
   - Built a tool on AWS Bedrock for therapists to generate illustrated stories and questions tailored to each
     student’s speech and language goals.
-  - Built a fallback that kept therapy sessions running during external PII provider outages.
-    Used Amazon SQS and a dead-letter queue to recover failed synchronization.
-  - Used Amazon Cognito for identity and built a tRPC authorization layer that restricted data access
-    by role and therapy session.
+  - Designed the platform to keep student PII outside the main databases. Queued updates in Amazon
+    SQS so therapy sessions could continue during provider outages and failed updates could be replayed.
+  - Built a shared tRPC authorization layer that passed permissions from Amazon Cognito tokens to
+    the data layer, restricting access to student records by role and therapy session.
 technologies:
   - TypeScript
   - React
@@ -29,9 +29,16 @@ technologies:
   - Amazon Cognito
   - Software Architecture
   - PostgreSQL
-  - LLM
+  - Distributed Systems
+  - Event-Driven Architecture
+  - Amazon SQS
+  - AWS Bedrock
+  - Claude
+  - LLM Integration
   - Cursor
   - AI-assisted Development
   - tRPC
+  - AWS Lambda
+  - DynamoDB
 links: []
 published: true

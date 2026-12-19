@@ -8,6 +8,7 @@ import {
   postSchema,
   profileSchema,
   projectSchema,
+  resumeProfileSchema,
   resumeSchema,
   skillsSchema,
 } from '../src/lib/content/schemas.ts'
@@ -20,6 +21,7 @@ const problems: string[] = []
 const profile = readFile('profile.yaml', profileSchema)
 const skills = readFile('skills.yaml', skillsSchema)
 const resume = readFile('resume.yaml', resumeSchema)
+const resumeProfiles = readDirectory('resume-profiles', '.yaml', resumeProfileSchema)
 const experience = readDirectory('experience', '.yaml', experienceSchema)
 const education = readDirectory('education', '.yaml', educationSchema)
 const projects = readDirectory('projects', '.yaml', projectSchema)
@@ -34,6 +36,7 @@ if (resume) {
       projects,
       posts,
       resume,
+      resumeProfiles,
       imageExists: (src) => existsSync(join(root, 'assets', src)),
     }),
   )
@@ -45,7 +48,7 @@ if (problems.length > 0) {
 }
 console.log(
   `Content OK: ${skills?.skills.length ?? 0} skills, ${Object.keys(experience).length} experience, ` +
-    `${Object.keys(education).length} education, ${Object.keys(projects).length} projects, ${Object.keys(posts).length} posts.`,
+    `${Object.keys(education).length} education, ${Object.keys(resumeProfiles).length} résumé profiles, ${Object.keys(projects).length} projects, ${Object.keys(posts).length} posts.`,
 )
 
 function readFile<T extends z.ZodType>(path: string, schema: T): z.infer<T> | undefined {

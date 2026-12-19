@@ -1,0 +1,54 @@
+---
+import type { Profile } from '../../lib/content/schemas.ts'
+import type { ResumeEducation } from '../../lib/resume/model.ts'
+
+interface Props {
+  profile: Profile
+  education: ResumeEducation[]
+  /**
+   * The sheet renders this block twice (sidebar and ATS order), so heading ids need a prefix.
+   * Punctuation in .ats-text shows only in the one-line ATS layout, where it separates fields.
+   */
+  idPrefix: string
+}
+
+const { profile, education, idPrefix } = Astro.props
+---
+
+{education.length > 0 && (
+  <section class="side-section" aria-labelledby={`${idPrefix}-education-heading`}>
+    <h2 id={`${idPrefix}-education-heading`}>Education</h2>
+    <div class="edu-list">
+      {education.map((entry) => (
+        <div class="edu-item">
+          <p class="edu-qualification">
+            {entry.qualification}
+            <span class="ats-text">{', '}</span>
+          </p>
+          <p class="edu-institution">
+            {entry.institution}
+            <span class="ats-text">{' · '}</span>
+          </p>
+          <p class="edu-range muted">{entry.range}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{profile.languages.length > 0 && (
+  <section class="side-section" aria-labelledby={`${idPrefix}-languages-heading`}>
+    <h2 id={`${idPrefix}-languages-heading`}>Languages</h2>
+    <ul class="language-list">
+      {profile.languages.map((language) => (
+        <li class="language-item">
+          <span class="language-name">
+            {language.name}
+            <span class="ats-text">{': '}</span>
+          </span>
+          <span class="language-level muted">{language.proficiency}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

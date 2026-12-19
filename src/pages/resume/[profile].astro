@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro'
+import ResumeSheet from '../../components/resume/ResumeSheet.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getProfile, getResumeModel, getResumeProfiles } from '../../lib/content/queries.ts'
+import { fullName } from '../../lib/content/schemas.ts'
+
+// Non-primary profiles (for example Senior) are local exports only: `pnpm resumes` sets
+// RESUME_ALL_PROFILES so they get a page to print from, and regular builds never publish them.
+export const getStaticPaths = (async () => {
+  if (process.env['RESUME_ALL_PROFILES'] !== '1') return []
+  const profiles = await getResumeProfiles()
+  return profiles
+    .filter((entry) => !entry.data.primary)
+    .map((entry) => ({ params: { profile: entry.id } }))
+}) satisfies GetStaticPaths
+
+const { profile: profileId } = Astro.params
+const profile = await getProfile()
+const name = fullName(profile)
+const resume = await getResumeModel(Astro.site?.origin ?? '', profileId)
+---
+
+<BaseLayout title="Résumé" description={`Résumé of ${name}, ${resume.headline}.`}>
+  <div class="container page resume-page">
+    <ResumeSheet profile={profile} name={name} resume={resume} showDownload={false} />
+  </div>
+</BaseLayout>

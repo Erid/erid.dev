@@ -1,7 +1,3 @@
-summary: Full-stack engineer with 15+ years building web and mobile products, including
-  first-engineer ownership, architecture, team leadership, and CTO experience. Built platforms from
-  the ground up and production LLM workflows with Claude and AWS Bedrock. Combines hands-on product
-  delivery with AI-assisted development.
 roles:
   - experience: empat-speech
   - experience: catch-health
@@ -13,8 +9,74 @@ roles:
   - experience: sbr-technical-lead
   - experience: eleadertech
   - experience: sbr-web-developer
+    printDetail: brief
   - experience: avantica
+    printDetail: brief
   - experience: itecsa
+    printDetail: brief
   - experience: bosz-digital
+    printDetail: brief
+skillCategories:
+  - id: languages
+    label: Languages
+    items:
+      - TypeScript
+      - JavaScript
+      - SQL
+  - id: architecture
+    label: Architecture
+    items:
+      - Distributed Systems
+      - Microservices
+      - Event-Driven Architecture
+  - id: messaging
+    label: Messaging & Real-Time
+    items:
+      - Kafka
+      - Amazon SQS
+      - WebSockets
+  - id: backend
+    label: Backend
+    items:
+      - Node.js
+      - GraphQL
+      - tRPC
+      - REST
+      - Hasura
+      - Prisma
+  - id: frontend
+    label: Frontend
+    items:
+      - React
+      - React Native
+      - Next.js
+      - Pixi.js
+      - Tailwind
+  - id: cloud
+    label: Cloud & DevOps
+    items:
+      - AWS Lambda
+      - Amazon Cognito
+      - SST
+      - Docker
+  - id: data
+    label: Data
+    items:
+      - PostgreSQL
+      - PostGIS
+      - DynamoDB
+      - MySQL
+  - id: ai
+    label: AI
+    items:
+      - AWS Bedrock
+      - Claude
+      - LLM Integration
+      - AI-Assisted Development
+  - id: testing
+    label: Testing
+    items:
+      - Playwright
+      - Storybook
 education:
   - cenfotec

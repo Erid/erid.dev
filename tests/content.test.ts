@@ -8,6 +8,7 @@ import {
   postSchema,
   profileSchema,
   projectSchema,
+  resumeProfileSchema,
   resumeSchema,
 } from '../src/lib/content/schemas.ts'
 import { parseInlineCode, parseProseBlocks } from '../src/lib/content/prose.ts'
@@ -21,7 +22,28 @@ function baseExperience(overrides: Record<string, unknown> = {}) {
     employer: 'Acme',
     title: 'Engineer',
     start: '2020-01',
-    contributions: ['Did things.'],
+    contributions: ['Built APIs with PostgreSQL.'],
+    technologies: ['TypeScript'],
+    ...overrides,
+  })
+}
+
+function baseProfile(overrides: Record<string, unknown> = {}) {
+  return resumeProfileSchema.parse({
+    entry: 'Staff',
+    label: 'Staff Engineer',
+    primary: true,
+    headline: 'Staff Engineer',
+    summary: 'Summary',
+    skills: ['languages'],
+    ...overrides,
+  })
+}
+
+function baseResume(overrides: Record<string, unknown> = {}) {
+  return resumeSchema.parse({
+    roles: [{ experience: 'acme' }],
+    skillCategories: [{ id: 'languages', label: 'Languages', items: ['TypeScript'] }],
     ...overrides,
   })
 }
@@ -37,7 +59,8 @@ function baseSet(overrides: Partial<ContentSet> = {}): ContentSet {
         start: '2008',
       }),
     },
-    resume: resumeSchema.parse({ summary: 'Summary', roles: [{ experience: 'acme' }] }),
+    resume: baseResume(),
+    resumeProfiles: { staff: baseProfile() },
     ...overrides,
   }
 }
@@ -47,23 +70,46 @@ test('a consistent content set has no problems', () => {
 })
 
 test('resume references to unknown experience or education are reported', () => {
-  const resume = resumeSchema.parse({
-    summary: 'Summary',
-    roles: [{ experience: 'missing' }],
-    education: ['nowhere'],
-  })
+  const resume = baseResume({ roles: [{ experience: 'missing' }], education: ['nowhere'] })
   const problems = validateContent(baseSet({ resume }))
   assert.equal(problems.length, 2)
 })
 
 test('duplicate résumé roles and draft roles are reported', () => {
-  const resume = resumeSchema.parse({
-    summary: 'Summary',
-    roles: [{ experience: 'acme' }, { experience: 'acme' }],
-  })
+  const resume = baseResume({ roles: [{ experience: 'acme' }, { experience: 'acme' }] })
   const draft = { acme: baseExperience({ published: false }) }
   assert.equal(validateContent(baseSet({ resume })).length, 1)
-  assert.equal(validateContent(baseSet({ experience: draft })).length, 1)
+  assert.ok(
+    validateContent(baseSet({ experience: draft })).some((p) => p.includes('unpublished draft')),
+  )
+})
+
+test('résumé skills must be backed by a published role’s technologies or contributions', () => {
+  const resume = (items: string[]) =>
+    baseResume({ skillCategories: [{ id: 'languages', label: 'Languages', items }] })
+  assert.deepEqual(validateContent(baseSet({ resume: resume(['typescript', 'postgresql']) })), [])
+  // Whole words only: "SQL" is not backed by "PostgreSQL".
+  const problems = validateContent(baseSet({ resume: resume(['SQL', 'DynamoDB']) }))
+  assert.equal(problems.length, 2)
+  assert.match(problems[0] ?? '', /"SQL".*add it to the role/)
+  const draftOnly = { acme: baseExperience({ published: false }) }
+  assert.ok(
+    validateContent(baseSet({ experience: draftOnly })).some((p) => p.includes('"TypeScript"')),
+    'a draft role does not back a skill',
+  )
+})
+
+test('résumé profiles need one primary and known categories and roles', () => {
+  const problems = (resumeProfiles: ContentSet['resumeProfiles']) =>
+    validateContent(baseSet({ resumeProfiles }))
+  assert.equal(problems({ a: baseProfile(), b: baseProfile() }).length, 1, 'two primaries')
+  assert.equal(problems({ a: baseProfile({ primary: false }) }).length, 1, 'no primary')
+  assert.equal(problems({ a: baseProfile({ skills: ['languages', 'nope'] }) }).length, 1)
+  assert.equal(
+    problems({ a: baseProfile({ roles: [{ experience: 'elsewhere' }] }) }).length,
+    1,
+    'overrides must name a shared résumé role',
+  )
 })
 
 test('end dates before start dates are reported', () => {

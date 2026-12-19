@@ -28,3 +28,23 @@ nothing and needs no credentials; `sst.config.ts` has its own `tsconfig.sst.json
 generated types do not satisfy the strict site configuration.
 
 CI (`.github/workflows/ci.yml`) runs `pnpm check` without secrets. See [deployment.md](deployment.md).
+
+## Résumé downloads
+
+The résumé is one shared base plus profiles. `src/content/resume.yaml` holds the role order,
+each role's print detail, the skill catalog, and education. Each file in
+`src/content/resume-profiles/` (Staff, Senior) sets a headline, summary, which skill categories
+to show and in what order, and optional per-role overrides. Exactly one profile is `primary`:
+it is the website's `/resume/` page and the public PDF and Word downloads.
+
+`printDetail` only affects print: `brief` lists a role under "Earlier experience", `hidden`
+leaves it out. The website always shows every role in full. `pnpm content:check` fails if a
+skill is not in a published role's technologies or contributions.
+
+Run `pnpm resumes` to export every profile to the ignored `profile/resumes/` folder: a human
+PDF, an ATS PDF (one column, no portrait, visible URLs), and a Word file for each. Local exports
+default to erid.dev even when .env points to staging; override with
+`SITE_DOMAIN=example.com pnpm resumes`. This build also creates `/resume/<profile>/` pages in
+`dist/` to print from, so run `pnpm build` again before deploying; `pnpm verify:build` fails while
+they are there. Check the PDFs for page breaks, and paste an ATS copy into a plain-text editor
+to confirm its reading order.

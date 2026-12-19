@@ -31,6 +31,7 @@ function main(): void {
   checkRequiredFiles(files)
   checkEditorExclusion(files)
   checkDrafts(files)
+  checkResumeProfiles(files)
   for (const page of pages) checkPage(page, files)
   checkContactDetails(pages)
 
@@ -103,6 +104,17 @@ function checkDrafts(files: string[]): void {
   for (const file of files.filter((f) => f.startsWith('/sitemap'))) {
     if (readFileSync(join(distDir, file), 'utf8').includes('placeholder-article')) {
       problems.push(`${file} lists a draft`)
+    }
+  }
+}
+
+function checkResumeProfiles(files: string[]): void {
+  // Only the primary résumé is public. Other profiles are local exports (`pnpm resumes`), so a
+  // /resume/<profile>/ page or any other résumé file here means one is about to be published.
+  const allowed = new Set(['/resume/index.html', RESUME_PDF_PATH, RESUME_DOCX_PATH])
+  for (const file of files.filter((f) => f.startsWith('/resume/') && !allowed.has(f))) {
+    if (/\.(html|pdf|docx)$/.test(file)) {
+      problems.push(`${file} is a non-primary résumé; rebuild with \`pnpm build\` before deploying`)
     }
   }
 }

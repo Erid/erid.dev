@@ -6,11 +6,12 @@ end: 2021-09
 location: Escazú, Costa Rica
 employmentType: Full-time
 contributions:
-  - Led a development team of about six at OfficeSpace, which served over 300 client organizations.
-    Worked with the CTO and design team on the interactive floor-plan application.
-  - Designed and built move-planning features in React and Pixi.js. Floor managers could schedule
-    seat changes, plan how to fit a new team on a floor, and coordinate moves across floors and
-    buildings.
+  - Led the core development team of about six on OfficeSpace's interactive floor-plan application,
+    working with the CTO, design, and engineering teams in the US, Canada, Ukraine, and India.
+    OfficeSpace served over 300 client organizations.
+  - Designed and built move-planning features with React, Apollo GraphQL, and Pixi.js on a Ruby on
+    Rails backend. Floor managers could schedule seat changes, plan how to fit a new team on a
+    floor, and coordinate moves across floors and buildings.
 technologies:
   - React
   - Pixi.js
@@ -19,6 +20,7 @@ technologies:
   - Ruby on Rails
   - GraphQL
   - Software Architecture
+  - MySQL
 links: []
 caseStudy:
   published: false

@@ -1,0 +1,31 @@
+---
+import type { ResumeRole } from '../../lib/resume/model.ts'
+
+interface Props {
+  role: ResumeRole
+}
+
+const { role } = Astro.props
+---
+
+<article class="role" data-print-detail={role.printDetail}>
+  <header class="role-header">
+    <div class="role-top">
+      <h3>{role.title}</h3>
+      <span class="range">{role.range}</span>
+    </div>
+    <p class="role-company">
+      <span class="employer">{role.employer}</span>
+      {role.location && <span class="location"> · {role.location}</span>}
+    </p>
+  </header>
+  {role.bullets.length === 1 ? (
+    <p class="role-description">{role.bullets[0]}</p>
+  ) : (
+    <ul>
+      {role.bullets.map((bullet) => (
+        <li>{bullet}</li>
+      ))}
+    </ul>
+  )}
+</article>

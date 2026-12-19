@@ -6,12 +6,10 @@ end: 2017-06
 location: Santa Ana, Costa Rica
 employmentType: Full-time
 contributions:
-  - >-
-    Guided architecture and development across teams, improving maintainability,
-    performance, engineering processes, and standards.
-  - >-
-    Worked on database- and language-agnostic microservices shared across
-    multiple applications. The backend stack included Node.js and Kafka.
+  - Designed the Node.js microservices architecture that multiple teams adopted, including
+    a shared API entry point and a custom TCP protocol for communication between services.
+  - Worked with teams to reuse these services across applications built with different languages
+    and databases; the backend stack included Kafka.
 technologies:
   - Node.js
   - GraphQL
@@ -21,9 +19,12 @@ technologies:
   - InfluxDB
   - Ruby
   - AWS
-  - WebSocket
+  - WebSockets
+  - Distributed Systems
+  - Microservices
   - Software Architecture
   - Kafka
+  - MySQL
 links: []
 caseStudy:
   published: false

@@ -1,0 +1,106 @@
+---
+import '../../styles/resume.css'
+import '../../styles/resume-print.css'
+import ContactEmail from '../ContactEmail.astro'
+import Portrait from '../Portrait.astro'
+import ResumeDownload from '../ResumeDownload.astro'
+import ResumeBackground from './ResumeBackground.astro'
+import ResumeRole from './ResumeRole.astro'
+import ResumeSkills from './ResumeSkills.astro'
+import type { Profile } from '../../lib/content/schemas.ts'
+import { displayUrl, type ResumeModel, splitPrintedRoles } from '../../lib/resume/model.ts'
+
+interface Props {
+  profile: Profile
+  name: string
+  resume: ResumeModel
+  /** Only the public résumé offers downloads; other profiles are local exports. */
+  showDownload: boolean
+}
+
+const { profile, name, resume, showDownload } = Astro.props
+const { brief } = splitPrintedRoles(resume.roles)
+const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
+const links = [{ label: displayUrl(resume.website), url: resume.website }, ...profile.links]
+---
+
+<!--
+  One document, two print layouts: the build sets data-layout="ats" for the single-column copy.
+  Sections that differ by layout are rendered once per position and hidden with display: none,
+  so each PDF's text layer holds only what it shows, in reading order.
+-->
+<div class="resume-sheet" data-layout="human" data-portrait-in-print={String(resume.portraitInPdf)}>
+  <header class="top">
+    <div class="identity">
+      {profile.portrait && (
+        <div class="portrait-wrap">
+          <Portrait path={profile.portrait} alt={profile.portraitAlt ?? ''} size={92} />
+        </div>
+      )}
+      <div class="identity-text">
+        <h1>{name}</h1>
+        <p class="headline">{resume.headline}</p>
+        <div class="contact" aria-label="Location and contact links">
+          <ul class="contact-row">
+            <li class="muted">{profile.location}</li>
+            {hasContactEmail && (
+              <li>
+                <ContactEmail variant="inline" />
+              </li>
+            )}
+          </ul>
+          <ul class="contact-row">
+            {links.map((link, index) => (
+              <li>
+                <a href={link.url} rel={index > 0 ? 'me noopener' : undefined}>
+                  <span class="link-label">{link.label}</span>
+                  <span class="link-url">{displayUrl(link.url)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+    {showDownload && <ResumeDownload align="end" />}
+  </header>
+
+  <section class="summary-section" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="summary-heading">
+      Summary
+    </h2>
+    <p class="summary-prose">{resume.summary}</p>
+  </section>
+
+  <div class="resume-columns">
+    <aside class="side-column" aria-label="Skills, education, and languages">
+      <ResumeSkills groups={resume.skillGroups} />
+      <div class="human-only">
+        <ResumeBackground profile={profile} education={resume.education} idPrefix="side" />
+      </div>
+    </aside>
+    <div class="main-column">
+      <section class="experience-section" aria-labelledby="experience-heading">
+        <h2 id="experience-heading">Experience</h2>
+        <div class="timeline">
+          {resume.roles.map((role) => (
+            <ResumeRole role={role} />
+          ))}
+        </div>
+      </section>
+      {brief.length > 0 && (
+        <section class="experience-section earlier print-only" aria-labelledby="earlier-heading">
+          <h2 id="earlier-heading">Earlier experience</h2>
+          {brief.map((role) => (
+            <p>
+              <strong>{role.title}</strong>, {role.employer} · {role.range}
+            </p>
+          ))}
+        </section>
+      )}
+      <div class="ats-only">
+        <ResumeBackground profile={profile} education={resume.education} idPrefix="ats" />
+      </div>
+    </div>
+  </div>
+</div>
