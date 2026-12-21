@@ -50,7 +50,6 @@ skillCategories:
       - React
       - React Native
       - Next.js
-      - Pixi.js
       - Tailwind
   - id: cloud
     label: Cloud & DevOps
@@ -63,7 +62,6 @@ skillCategories:
     label: Data
     items:
       - PostgreSQL
-      - PostGIS
       - DynamoDB
       - MySQL
   - id: ai
