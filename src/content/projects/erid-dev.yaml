@@ -1,8 +1,8 @@
 entry: erid.dev
 title: erid.dev (this website)
 order: 3
-summary: Built a static professional website and a shared content pipeline for web, PDF, and Word
-  résumés. Includes a local editor and automated publication checks.
+summary: A portfolio that connects skills to past roles and case studies. The website, PDF and
+  Word résumé all draw from the same work history.
 role: Creator & Maintainer
 date: 2026-10
 technologies:
@@ -11,17 +11,40 @@ technologies:
   - Keystatic
   - SST
   - Cloudflare
-outcomes:
-  - Single normalized content model in Git drives both the static website and the generated résumé
-    PDF so they can never drift out of sync.
-  - Keystatic CMS runs exclusively on loopback during local development and is stripped from every
-    production and preview build.
-  - Strict schema, reference, date-precision, and asset checks run alongside the native TypeScript 7
-    compiler in CI.
+features:
+  - name: Skills in context
+    description: Select a skill to see where I used it and for how long. The estimate counts
+      overlapping months only once, even when I held two roles at the same time.
+  - name: From role to case study
+    description: Scan the three most recent roles on the homepage, then follow links from
+      individual jobs to engineering decisions, project outcomes and technical articles.
+  - name: Project demo videos
+    description: Watch a demo like Loopshelf’s in a video player without leaving the project
+      page. Closing the player pauses the video.
+  - name: Résumé downloads
+    description: Read the full work history online or download a print-ready PDF or editable
+      Word file. The print layout condenses earlier roles to make room for recent work.
+  - name: Light and dark themes
+    description: The site remembers the reader’s theme across pages. Work history and the
+      direct PDF download remain available with JavaScript disabled.
+  - name: Local content editor
+    description: Keystatic forms save changes to files I can review in Git. The production
+      build excludes the editor and its API routes.
+  - name: Automated checks
+    description: Before publication, checks catch broken role references, missing images and
+      invalid dates. Browser tests verify résumé downloads, keyboard navigation and mobile layout.
 repositoryUrl: https://github.com/Erid/erid.dev
 images:
-  - src: images/erid-dev-overview.svg
-    alt: 'Conceptual overview: Local content → Validated build → Web · PDF · Word'
+  - src: images/erid-dev-home.jpg
+    alt: Dark homepage with Erid’s profile, core skills and a direct PDF résumé download.
+  - src: images/erid-dev-skill.jpg
+    alt: TypeScript dialog showing estimated experience across five roles and a related case study.
+  - src: images/erid-dev-experience.jpg
+    alt: Experience page in light mode with the Word and PDF download menu open above the work history.
+  - src: images/erid-dev-project-editor.jpg
+    alt: Keystatic’s local editor showing the erid.dev project title, display order, summary, role and date.
+  - src: images/erid-dev-video.jpg
+    alt: Loopshelf demo playing in a dialog above the project page, with the GIF editor and playback controls visible.
 caseStudy:
   published: true
   challenge: >-
