@@ -1,0 +1,88 @@
+entry: Loopshelf
+title: Loopshelf
+order: 0
+summary: A private, open-source GIF library. Upload GIFs in batches, find them by name or tag,
+  and share individual GIFs with public links you can switch off at any time.
+role: Full-stack developer
+date: 2026-12
+technologies:
+  - React
+  - TypeScript
+  - PostgreSQL
+  - Cloudflare Workers
+  - TanStack Query
+  - Tailwind CSS
+  - shadcn/ui
+  - Hono
+  - Better Auth
+  - Drizzle
+  - Cloudflare R2
+  - Playwright
+  - Storybook
+  - GitHub Actions
+demoUrl: https://gifs.erid.dev
+apiDocsUrl: https://api.gifs.erid.dev/docs
+videoUrl: https://github.com/Erid/gifs.erid.dev/blob/main/docs/demo/demo.mp4
+repositoryUrl: https://github.com/Erid/gifs.erid.dev
+images:
+  - src: images/loopshelf-library.jpg
+    alt: Loopshelf library with search, bulk upload and eight GIFs. A Shared badge marks the lizard GIF.
+  - src: images/loopshelf-editor.jpg
+    alt: Lizard GIF preview alongside the name and tag fields, Copy link and Stop sharing controls.
+  - src: images/loopshelf-accounts.jpg
+    alt: Dark theme admin screen showing sample accounts, roles, bans and the account actions menu.
+features:
+  - name: Bulk uploads
+    description: Drop several GIFs into the library and track each upload separately.
+      Queued files wait for the connection to return if you go offline.
+  - name: Search and editing
+    description: Rename GIFs, add tags and search by either. The editor warns you before
+      discarding unsaved changes, and you can undo an accidental deletion.
+  - name: Public links
+    description: Share one GIF on a page that previews in chat. The link survives edits and
+      stops working when you stop sharing or delete the GIF.
+  - name: Account settings
+    description: Confirm your email, reset your password, review signed-in devices,
+      sign out other sessions or delete your account.
+  - name: Admin tools
+    description: Admins can find, ban, sign out or remove accounts. Their role gives them no
+      access to other people’s private GIFs.
+  - name: Accessibility
+    description: Use the keyboard to navigate the app in light or dark mode. Automated
+      accessibility checks run against components in both themes.
+caseStudy:
+  published: true
+  challenge: >-
+    A GIF can go from a private library to a group chat in one click. If the owner fixes a
+    typo, the same link should show the new name. If they stop sharing, both the page and the
+    direct image URL should stop serving the GIF.
+  contribution: >-
+    I built Loopshelf with React and a Hono API, using Codex and Claude Code extensively
+    throughout development. The same schemas validate incoming requests, provide types for
+    the web client and generate the OpenAPI documentation.
+
+
+    Better Auth handles sign-in and sessions. The API scopes private GIF queries to the
+    signed-in owner, including when that person is an admin. On upload, the server checks
+    the GIF structure so it can reject disguised or truncated files before storing them
+    in a private R2 bucket.
+  decisions: >-
+    I stored a random sharing token alongside each shared GIF’s metadata in PostgreSQL.
+    Both the public page and the image endpoint check the token on every request. That costs
+    a database lookup, but it lets the owner revoke both URLs without moving the file.
+    Sharing again generates a new token, so an old link stays inactive.
+
+
+    A Cloudflare Worker renders the public page with the GIF’s name and preview metadata
+    so chat apps can read it without running JavaScript. React then hydrates the same
+    components in the browser using the data the server already fetched.
+  outcomes: >-
+    The most useful test follows the link from a visitor’s perspective. Playwright opens
+    it in a separate session, checks that a rename appears at the same URL, then verifies
+    that stopping sharing returns a 404 and sharing again produces a different URL.
+
+
+    GitHub Actions runs unit, component, accessibility and end-to-end tests. Changes on
+    `main` deploy automatically once the checks pass.
+featured: false
+published: true

@@ -1,4 +1,6 @@
 ---
+import VideoIcon from '@lucide/astro/icons/video'
+import BookOpenIcon from '@lucide/astro/icons/book-open'
 import type { GetStaticPaths } from 'astro'
 import { Image } from 'astro:assets'
 import { resolveImage } from '../../lib/images.ts'
@@ -6,10 +8,12 @@ import ArrowLeftIcon from '@lucide/astro/icons/arrow-left'
 import ExternalLinkIcon from '@lucide/astro/icons/external-link'
 import CaseStudy from '../../components/CaseStudy.astro'
 import GithubIcon from '../../components/GithubIcon.astro'
+import VideoDialog from '../../components/VideoDialog.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { formatDate, formatRange } from '../../lib/content/dates.ts'
 import { parseInlineCode } from '../../lib/content/prose.ts'
 import { getAllExperienceById, getProjects } from '../../lib/content/queries.ts'
+import { playableVideoUrl } from '../../lib/video.ts'
 
 // Detail pages exist only for projects with a published case study.
 export const getStaticPaths = (async () => {
@@ -28,6 +32,8 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { project, relatedRole } = Astro.props
+const { features = [] } = project
+const videoSrc = playableVideoUrl(project.videoUrl)
 ---
 
 <BaseLayout title={project.title} description={project.summary}>
@@ -68,12 +74,32 @@ const { project, relatedRole } = Astro.props
         ))}
       </ul>
     )}
-    {(project.demoUrl || project.repositoryUrl) && (
+    {(project.demoUrl || project.videoUrl || project.repositoryUrl || project.apiDocsUrl) && (
       <ul class="links">
         {project.demoUrl && (
           <li>
             <a class="button" href={project.demoUrl} rel="noopener">
               <ExternalLinkIcon size={16} aria-hidden="true" /> Live demo
+            </a>
+          </li>
+        )}
+        {project.videoUrl && (
+          <li>
+            <a
+              class="button"
+              href={project.videoUrl}
+              rel="noopener"
+              data-video-dialog={videoSrc && 'project-video'}
+              aria-haspopup={videoSrc ? 'dialog' : undefined}
+            >
+              <VideoIcon size={16} aria-hidden="true" /> Demo video
+            </a>
+          </li>
+        )}
+        {project.apiDocsUrl && (
+          <li>
+            <a class="button" href={project.apiDocsUrl} rel="noopener">
+              <BookOpenIcon size={16} aria-hidden="true" /> API docs
             </a>
           </li>
         )}
@@ -86,11 +112,36 @@ const { project, relatedRole } = Astro.props
         )}
       </ul>
     )}
-    {project.images.map((image) => (
-      <figure>
-        <Image src={resolveImage(image.src)} alt={image.alt} width={960} loading="lazy" />
-      </figure>
-    ))}
+    {videoSrc && <VideoDialog id="project-video" title={project.title} src={videoSrc} />}
+    {project.images.length > 1 ? (
+      <div class="gallery">
+        {project.images.map((image) => (
+          <a href={resolveImage(image.src).src}>
+            <Image src={resolveImage(image.src)} alt={image.alt} width={960} loading="lazy" />
+            <span class="visually-hidden">Open full-size image</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      project.images.map((image) => (
+        <figure>
+          <Image src={resolveImage(image.src)} alt={image.alt} width={960} loading="lazy" />
+        </figure>
+      ))
+    )}
+    {features.length > 0 && (
+      <section class="features">
+        <h2>Features</h2>
+        <dl>
+          {features.map(({ name, description }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
     {project.outcomes.length > 0 && (
       <aside class="card outcomes prose" aria-labelledby="highlights-heading">
         <h2 id="highlights-heading">Key takeaways</h2>
@@ -139,6 +190,28 @@ const { project, relatedRole } = Astro.props
     list-style: none;
     margin: 0 0 var(--space-5);
     padding: 0;
+  }
+  .gallery,
+  .features dl {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    max-width: 60rem;
+    margin: 0 0 var(--space-6);
+  }
+  .gallery a:first-child {
+    grid-column: 1 / -1;
+  }
+  .gallery img {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .features dt {
+    font-weight: 600;
+  }
+  .features dd {
+    margin: var(--space-1) 0 0;
   }
   .outcomes {
     margin-bottom: var(--space-6);

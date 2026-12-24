@@ -110,6 +110,11 @@ export const projectSchema = z.object({
   outcomes: textList,
   // Link types stay separate so labels can never blur a demo, source, and case study.
   demoUrl: optional(url),
+  apiDocsUrl: optional(url),
+  features: z
+    .array(z.object({ name: z.string().min(1), description: z.string().min(1) }))
+    .default([]),
+  videoUrl: optional(url),
   repositoryUrl: optional(url),
   images: z.array(imageRef).default([]),
   // Experience entry ID this project belongs to, when it was professional work.

@@ -305,6 +305,19 @@ export default config({
         technologies: textList('Technologies'),
         outcomes: textList('Verified outcomes'),
         demoUrl: fields.url({ label: 'Live demo URL' }),
+        apiDocsUrl: fields.url({ label: 'API documentation URL' }),
+        features: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Feature', validation: { isRequired: true } }),
+            description: fields.text({
+              label: 'Description',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+          }),
+          { label: 'Project features', itemLabel: (props) => props.fields.name.value || 'Feature' },
+        ),
+        videoUrl: fields.url({ label: 'Demo video URL' }),
         repositoryUrl: fields.url({ label: 'Source repository URL' }),
         images: imageRefs('Images'),
         relatedExperience: fields.relationship({

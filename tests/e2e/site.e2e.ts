@@ -25,6 +25,25 @@ after(async () => {
 })
 
 describe('production site', () => {
+  it('opens full-size project screenshots from the mobile gallery without JavaScript', async () => {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 375, height: 812 },
+    })
+    await page.goto(origin + '/projects/loopshelf/')
+    const gallery = page.locator('article a:has(img)')
+    assert.ok((await gallery.count()) > 1)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    for (const link of await gallery.all()) {
+      const href = await link.getAttribute('href')
+      assert.ok(href)
+      const response = await page.request.get(new URL(href, origin).href)
+      assert.ok(response.ok())
+      assert.match(response.headers()['content-type'] ?? '', /^image\//)
+    }
+    await page.close()
+  })
+
   it('serves the résumé PDF directly from the homepage', async () => {
     const page = await browser.newPage()
     await page.goto(origin)
@@ -171,6 +190,48 @@ describe('production site', () => {
 
     await page.keyboard.press('Escape')
     assert.equal(await dialog.getAttribute('open'), null)
+    await page.close()
+  })
+
+  it('plays a project video in a modal and stops it on close', async () => {
+    const page = await browser.newPage()
+    // Avoids depending on GitHub; only the player's behavior is under test.
+    await page.route('https://raw.githubusercontent.com/**', (route) => route.abort())
+    for (const path of ['/projects/', '/projects/loopshelf/']) {
+      await page.goto(origin + path)
+      await page.evaluate(() => {
+        const calls: string[] = []
+        Object.assign(window, { __videoCalls: calls })
+        HTMLMediaElement.prototype.play = async () => void calls.push('play')
+        HTMLMediaElement.prototype.pause = () => void calls.push('pause')
+      })
+      const dialog = page.getByRole('dialog', { name: 'Loopshelf demo' })
+      const trigger = page.locator('a[data-video-dialog]')
+
+      await trigger.click()
+      assert.ok(await dialog.locator('video').isVisible())
+      await page.keyboard.press('Escape')
+      assert.equal(await dialog.isVisible(), false)
+
+      await trigger.click()
+      await dialog.getByRole('button', { name: 'Close video' }).click()
+      assert.equal(await dialog.isVisible(), false)
+
+      await trigger.click()
+      await page.mouse.click(5, 5)
+      assert.equal(await dialog.isVisible(), false)
+
+      // Browsers dispatch `close` just after hiding the dialog, so wait for the final pause.
+      await page.waitForFunction(
+        () => (window as unknown as { __videoCalls: string[] }).__videoCalls.length === 6,
+        undefined,
+        { timeout: 5000 },
+      )
+      const calls = await page.evaluate(
+        () => (window as unknown as { __videoCalls: string[] }).__videoCalls,
+      )
+      assert.deepEqual(calls, ['play', 'pause', 'play', 'pause', 'play', 'pause'])
+    }
     await page.close()
   })
 
