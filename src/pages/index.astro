@@ -6,6 +6,7 @@ import CoreSkills from '../components/CoreSkills.astro'
 import ExperienceItem from '../components/ExperienceItem.astro'
 import Portrait from '../components/Portrait.astro'
 import ProjectCard from '../components/ProjectCard.astro'
+import ToptalBadge from '../components/ToptalBadge.astro'
 import WhatsAppContact from '../components/WhatsAppContact.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { formatDay } from '../lib/content/dates.ts'
@@ -147,17 +148,31 @@ const structuredData = {
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="contact-heading">
-    <h2 id="contact-heading">Get in touch</h2>
-    <p class="muted">
-      Open to senior engineering, software architecture, and technical leadership roles.
-    </p>
-    <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} />
-    <WhatsAppContact />
+  <section class="section container contact" aria-labelledby="contact-heading">
+    <div>
+      <h2 id="contact-heading">Get in touch</h2>
+      <p class="muted">
+        Open to senior engineering, software architecture, and technical leadership roles.
+      </p>
+      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} />
+      <WhatsAppContact />
+    </div>
+    <ToptalBadge />
   </section>
 </BaseLayout>
 
 <style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  @media (max-width: 52rem) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
   .hero {
     background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
     border-bottom: 1px solid var(--line);
