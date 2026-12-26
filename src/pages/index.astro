@@ -7,7 +7,6 @@ import ExperienceItem from '../components/ExperienceItem.astro'
 import Portrait from '../components/Portrait.astro'
 import ProjectCard from '../components/ProjectCard.astro'
 import ToptalBadge from '../components/ToptalBadge.astro'
-import WhatsAppContact from '../components/WhatsAppContact.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { formatDay } from '../lib/content/dates.ts'
 import {
@@ -154,8 +153,7 @@ const structuredData = {
       <p class="muted">
         Open to senior engineering, software architecture, and technical leadership roles.
       </p>
-      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} />
-      <WhatsAppContact />
+      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} includeWhatsApp />
     </div>
     <ToptalBadge />
   </section>

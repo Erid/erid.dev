@@ -12,7 +12,6 @@ import UsersIcon from '@lucide/astro/icons/users'
 import Actions from '../components/Actions.astro'
 import CoreSkills from '../components/CoreSkills.astro'
 import Portrait from '../components/Portrait.astro'
-import WhatsAppContact from '../components/WhatsAppContact.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { getProfile, getSkills } from '../lib/content/queries.ts'
 import { fullName } from '../lib/content/schemas.ts'
@@ -170,8 +169,7 @@ function hobbyIconKind(name: string): 'book' | 'game' | 'camp' | 'other' {
         Always happy to connect about senior engineering, architecture, or technical leadership
         roles.
       </p>
-      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} />
-      <WhatsAppContact />
+      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} includeWhatsApp />
     </section>
   </div>
 </BaseLayout>

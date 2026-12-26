@@ -4,15 +4,18 @@ import ExternalLinkIcon from '@lucide/astro/icons/external-link'
 import ContactEmail from './ContactEmail.astro'
 import GithubIcon from './GithubIcon.astro'
 import ResumeDownload from './ResumeDownload.astro'
+import WhatsAppContact from './WhatsAppContact.astro'
 
 interface Props {
   links: { label: string; url: string }[]
   schedulingUrl?: string | undefined
   includeResume?: boolean
+  includeWhatsApp?: boolean
 }
 
-const { links, schedulingUrl, includeResume = true } = Astro.props
+const { links, schedulingUrl, includeResume = true, includeWhatsApp = false } = Astro.props
 const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
+const hasWhatsApp = Boolean(import.meta.env.CONTACT_WHATSAPP)
 ---
 
 <ul class="actions" role="list">
@@ -49,6 +52,11 @@ const hasContactEmail = Boolean(import.meta.env.CONTACT_EMAIL)
   {hasContactEmail && (
     <li>
       <ContactEmail />
+    </li>
+  )}
+  {includeWhatsApp && hasWhatsApp && (
+    <li>
+      <WhatsAppContact />
     </li>
   )}
 </ul>

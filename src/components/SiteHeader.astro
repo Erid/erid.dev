@@ -114,9 +114,9 @@ function isCurrent(href: string) {
       column-gap: 0.5rem;
     }
     ul {
-      flex-wrap: nowrap;
+      /* Wrapping stays enabled: system font widths vary, so one row is not guaranteed to fit. */
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0 0.5rem;
       font-size: 0.875rem;
     }
   }

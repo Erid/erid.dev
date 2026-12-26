@@ -33,7 +33,7 @@ const projects = await getProjects()
   .grid {
     display: grid;
     gap: var(--space-5);
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     margin-top: var(--space-5);
   }
 </style>

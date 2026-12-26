@@ -133,6 +133,8 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
     font-weight: 600;
     text-decoration: none;
     border-radius: 999px 0 0 999px;
+    /* An address has no break points, so it would otherwise widen the page on small screens. */
+    overflow-wrap: anywhere;
   }
   .pill-link:hover {
     color: var(--accent-strong);

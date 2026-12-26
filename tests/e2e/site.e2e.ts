@@ -105,25 +105,27 @@ describe('production site', () => {
     await page.close()
   })
 
-  it('does not overflow horizontally on a mobile viewport', async () => {
-    const context = await browser.newContext({ viewport: { width: 375, height: 800 } })
-    const page = await context.newPage()
-    for (const path of [
-      '/',
-      '/experience/',
-      '/projects/',
-      '/writing/',
-      '/writing/aws-amplify-gen-2-cloudformation-limits/',
-      '/about/',
-      '/resume/',
-    ]) {
-      await page.goto(`${origin}${path}`)
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      assert.ok(overflow <= 0, `${path} overflows by ${overflow}px`)
+  it('does not overflow horizontally on mobile viewports', async () => {
+    const page = await browser.newPage()
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const path of [
+        '/',
+        '/experience/',
+        '/projects/',
+        '/writing/',
+        '/writing/aws-amplify-gen-2-cloudformation-limits/',
+        '/about/',
+        '/resume/',
+      ]) {
+        await page.goto(`${origin}${path}`)
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        )
+        assert.ok(overflow <= 0, `${path} overflows by ${overflow}px at ${width}px`)
+      }
     }
-    await context.close()
+    await page.close()
   })
 
   it('links to the published Writing article from the homepage and renders code blocks cleanly', async () => {
