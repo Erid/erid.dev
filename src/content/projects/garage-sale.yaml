@@ -1,0 +1,68 @@
+entry: Garage Sale Platform
+title: Garage Sale Platform
+order: 5
+summary: A bilingual garage sale catalog where buyers send their cart through WhatsApp and
+  sellers track reservations, payments, and deliveries.
+role: Full-stack developer
+date: 2026-12
+technologies:
+  - Next.js
+  - TypeScript
+  - PostgreSQL
+  - Supabase
+  - React
+  - Tailwind CSS
+  - Zustand
+  - AWS
+  - SST
+  - Playwright
+  - Storybook
+demoUrl: https://sale.erid.dev
+features:
+  - name: Bilingual catalog
+    description: Browse collections in English or Spanish and add items without creating an account.
+  - name: Shared cart
+    description: Open the catalog in another tab or come back later in the same browser to pick up
+      where you left off. Each cart holds items from one collection, since every collection has
+      its own WhatsApp number.
+  - name: WhatsApp requests
+    description: Review a draft with item names, prices, and separate totals for each currency
+      before sending it to the seller.
+  - name: Seller dashboard
+    description: Record reservations, track payments made outside the app, and see which items
+      still need to be delivered.
+caseStudy:
+  published: true
+  challenge: >-
+    A garage sale often has just one of each item. Two people can put the same chair in their
+    carts, and one might arrange to buy it while the other is still browsing. The second buyer
+    needs to know what changed before sending a request.
+  contribution: >-
+    I built the buyer catalog and seller dashboard in Next.js with Supabase. I made the cart
+    refresh prices and availability when it opens, then added a server check just before the
+    app prepares the WhatsApp message.
+
+
+    I used AI tools throughout development. I track the work in GitHub issues, use AI to draft a
+    plan for each one, and adjust the plan before any code is written. AI then implements it,
+    and I verify the result with automated tests and my own review.
+  decisions: >-
+    Opening WhatsApp creates a draft. The buyer can close it without sending anything, so I
+    kept the cart intact and left the reservation to the seller. Once the seller records a
+    request, PostgreSQL enforces a single open request per item. A trigger updates availability
+    wherever that item appears, even if it belongs to several collections.
+
+
+    The seller’s phone number never appears in a page. Database permissions stop visitors from
+    reading it, and the server returns it only inside the WhatsApp link, after checking that an
+    item is still available.
+  outcomes: >-
+    If the chair sells, the buyer can see which item is gone and continue with the rest of the
+    cart. The seller can share the same item in multiple collections without maintaining a
+    separate inventory for each one.
+
+
+    Playwright tests follow the main buyer and seller journeys, and Storybook checks components
+    for accessibility problems in light and dark mode.
+featured: false
+published: true

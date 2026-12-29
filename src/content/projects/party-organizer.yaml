@@ -1,0 +1,56 @@
+entry: Party Organizer
+title: Party Organizer
+order: 6
+summary: I built a birthday invitation that doubles as an RSVP tracker. Families reply once
+  for everyone coming, and I can watch the headcounts for children and adults update live.
+role: Full-stack developer
+date: 2026-03
+technologies:
+  - Next.js
+  - TypeScript
+  - Supabase Realtime
+  - PostgreSQL
+  - React
+  - Tailwind CSS
+  - Supabase Auth
+features:
+  - name: Family RSVPs
+    description: Parents enter the invited child’s name and how many siblings and adults will join.
+  - name: Contact details
+    description: Families can leave a phone number or email, and the dashboard links straight to
+      WhatsApp or a new email.
+  - name: Event details
+    description: Guests can find directions and gift ideas from the invitation.
+  - name: Registration deadline
+    description: The invitation switches to a closed message once the RSVP deadline passes.
+  - name: Live guest list
+    description: A new reply appears at the top of the organizer’s dashboard and triggers a
+      sound notification.
+caseStudy:
+  published: true
+  challenge: >-
+    When I plan a birthday party, the number of replies tells me very little about how many
+    people to expect. One family might bring a child and one parent. Another might bring
+    siblings and two adults. Some families also confirm in conversation.
+  contribution: >-
+    I built a mobile invitation in Next.js and a dashboard that requires sign-in through
+    Supabase Auth. I can enter replies I receive in person and mark them as manual so I can
+    tell them apart from responses submitted by families.
+
+
+    For the early versions, I used AI only for autocomplete. In 2026, AI tools also generated
+    some of the new pages on top of the existing app, which reduced how much code I had to write.
+  decisions: >-
+    I store one PostgreSQL row per family. The dashboard counts the invited child automatically,
+    adds any siblings, and totals adults separately. It loads existing replies when I sign in
+    and subscribes to new rows through Supabase Realtime.
+
+
+    For manual entries with one adult, I show a possible second adult separately. That gives
+    me a planning estimate without counting an unconfirmed guest as attending.
+  outcomes: >-
+    I built the invitation for a party in 2023, then reused it in 2024 and 2026 with a new
+    theme and event details each time. The 2026 version added the dashboard, so I can leave it
+    open and follow incoming replies without refreshing the page.
+featured: false
+published: true
