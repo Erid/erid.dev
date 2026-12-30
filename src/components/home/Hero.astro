@@ -78,7 +78,7 @@ const { lines, summary, proof } = profile.hero
               </li>
             ))}
             <li>
-              <ContactEmail variant="quiet" />
+              <ContactEmail variant="menu" />
             </li>
           </ul>
         </div>
@@ -217,6 +217,7 @@ const { lines, summary, proof } = profile.hero
     gap: var(--space-3);
   }
   .quiet-links {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) 1.15rem;

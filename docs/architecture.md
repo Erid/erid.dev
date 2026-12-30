@@ -25,7 +25,8 @@ flowchart TD
 - **Contact email.** Read from `CONTACT_EMAIL` at build time, stored obfuscated, and decoded in the
   browser; it is never committed or written to HTML as plain text. Without JavaScript the email and
   WhatsApp controls are hidden, and a note points to the résumé PDF, which already contains the
-  address.
+  address. The opening's Email link shows the address with a copy button, because a bare `mailto:` link
+  does nothing visible for visitors without a mail app.
 - **Fonts.** Latin files come from the pinned `@fontsource` packages through Astro's local font
   provider, so neither builds nor visitors contact a font service. Astro's npm provider could not read
   these packages. `verify:build` rejects external styles and fonts and enforces a size budget.

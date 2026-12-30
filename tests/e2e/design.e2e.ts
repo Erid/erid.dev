@@ -146,6 +146,40 @@ describe('homepage', () => {
     await page.close()
   })
 
+  it('reveals the address from the opening and copies it, without needing a mail app', async (t) => {
+    for (const viewport of [PHONE, DESKTOP]) {
+      const context = await browser.newContext({
+        viewport,
+        permissions: ['clipboard-read', 'clipboard-write'],
+      })
+      const page = await context.newPage()
+      await page.goto(origin)
+      const email = page.locator('.hero contact-email')
+      // Builds without CONTACT_EMAIL, such as CI, render no email control.
+      if ((await email.count()) === 0) {
+        await context.close()
+        return t.skip('no email configured')
+      }
+      const address = email.locator('[data-link]')
+      assert.equal(await address.isVisible(), false)
+
+      await email.locator('summary').click()
+      const box = await address.boundingBox()
+      assert.ok(box && box.x >= 0 && box.x + box.width <= viewport.width)
+      const text = await address.innerText()
+      assert.match(text, /@/)
+      assert.equal(await address.getAttribute('href'), `mailto:${text}`)
+
+      await email.getByRole('button', { name: 'Copy email address' }).click()
+      await email.getByText('Copied').waitFor({ timeout: 5000 })
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text)
+
+      await page.keyboard.press('Escape')
+      assert.equal(await address.isVisible(), false)
+      await context.close()
+    }
+  })
+
   it('leaves no dead contact control when scripts are off', async () => {
     const page = await browser.newPage({ javaScriptEnabled: false, viewport: PHONE })
     await page.goto(origin)
