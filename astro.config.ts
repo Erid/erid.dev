@@ -16,6 +16,9 @@ const isDevServer = process.argv.includes('dev')
 export default defineConfig({
   site: siteUrl(requireSiteDomain(process.env)),
   integrations: [sitemap(), ...(isDevServer ? [react(), keystatic()] : [])],
+  // Pages need about 10 KB of CSS each. Inlining it saves the render-blocking requests that shared
+  // component chunks would otherwise add.
+  build: { inlineStylesheets: 'always' },
   // Latin files from the pinned @fontsource packages, so neither builds nor visitors make third-party
   // requests. Astro adds size-matched fallbacks that keep text from shifting when a font arrives.
   fonts: [
