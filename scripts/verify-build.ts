@@ -9,6 +9,7 @@ import {
   requireSiteDomain,
   siteUrl,
 } from '../src/lib/site.ts'
+import { checkAssets } from './asset-checks.ts'
 
 const distDir = join(import.meta.dirname, '..', 'dist')
 const problems: string[] = []
@@ -18,7 +19,7 @@ main()
 
 /**
  * Checks the finished dist/ artifact: required routes, metadata, internal links, résumé files, and
- * the absence of the editor, draft content, and the plain-text contact email.
+ * the absence of the editor, draft content, third-party assets, and the plain-text contact email.
  */
 function main(): void {
   if (!existsSync(distDir)) {
@@ -34,6 +35,7 @@ function main(): void {
   checkResumeProfiles(files)
   for (const page of pages) checkPage(page, files)
   checkContactDetails(pages)
+  problems.push(...checkAssets(distDir, files))
 
   if (problems.length > 0) {
     console.error(`Build verification failed:\n${problems.map((p) => `- ${p}`).join('\n')}`)

@@ -1,4 +1,5 @@
 import { fullName, type Profile, type Skill } from './content/schemas.ts'
+import { MONOGRAM } from './monogram.ts'
 import type { ResumeModel } from './resume/model.ts'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from './site.ts'
 
@@ -6,6 +7,8 @@ export interface SocialCardOptions {
   profile: Profile
   resume: ResumeModel
   portraitDataUri?: string | undefined
+  /** `@font-face` rules with embedded files; the card is rendered without a server to fetch from. */
+  fontFaces?: string
 }
 
 const CARD_SKILL_COUNT = 6
@@ -35,13 +38,14 @@ export function buildSocialImageAlt(profile: Profile, skills: readonly Skill[]):
 }
 
 /**
- * Renders a bold, minimal 1200×630 HTML document designed to stay legible at mobile chat-bubble
- * sizes (WhatsApp, iMessage, Slack, LinkedIn).
+ * Renders the 1200×630 link preview in the site's light theme. Text stays large because chat apps
+ * show the card at phone size.
  */
 export function renderSocialCardHtml({
   profile,
   resume,
   portraitDataUri,
+  fontFaces = '',
 }: SocialCardOptions): string {
   const name = fullName(profile)
   const skills = resume.skills.slice(0, CARD_SKILL_COUNT)
@@ -52,145 +56,101 @@ export function renderSocialCardHtml({
     <meta charset="utf-8" />
     <title>${escapeHtml(name)} — Social Preview</title>
     <style>
+      ${fontFaces}
       *, *::before, *::after {
         box-sizing: border-box;
       }
       html, body {
         margin: 0;
-        padding: 0;
         width: ${OG_IMAGE_WIDTH}px;
         height: ${OG_IMAGE_HEIGHT}px;
         overflow: hidden;
-        background:
-          radial-gradient(circle at 88% 14%, rgb(29 92 153 / 12%), transparent 50%),
-          radial-gradient(circle at 12% 88%, rgb(29 92 153 / 7%), transparent 46%),
-          #faf7f2;
-        color: #1f2430;
-        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      body {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 56px 64px 44px;
+        /* Flat on purpose: gradients push the PNG past the 300 KB that chat apps accept. */
+        background: #eae4d7;
+        color: #211f1c;
+        font-family: 'Inter', sans-serif;
         -webkit-font-smoothing: antialiased;
       }
-      .canvas {
-        width: 100%;
-        height: 100%;
-        padding: 36px 44px;
-        display: flex;
-      }
-      .sheet {
-        width: 100%;
-        height: 100%;
-        background: #ffffff;
-        border: 1px solid #e4ddd0;
-        border-top: 10px solid #1d5c99;
-        border-radius: 24px;
-        box-shadow:
-          0 2px 4px rgb(31 36 48 / 5%),
-          0 20px 44px -14px rgb(31 36 48 / 12%);
-        padding: 48px 64px 52px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .top {
-        flex: 1;
-        display: flex;
+      main {
+        display: grid;
+        grid-template-columns: 1fr ${portraitDataUri ? '318px' : ''};
+        gap: 56px;
         align-items: center;
       }
-      .identity {
-        display: flex;
-        align-items: center;
-        gap: 48px;
-      }
-      .portrait {
-        width: 204px;
-        height: 204px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 4px solid #ffffff;
-        outline: 2px solid #d5e3f0;
-        box-shadow: 0 12px 30px -6px rgb(21 70 117 / 24%);
-        flex-shrink: 0;
-      }
-      .identity-text {
-        min-width: 0;
+      .mark {
+        display: block;
+        margin-bottom: 30px;
       }
       h1 {
-        margin: 0 0 14px;
-        font-size: 72px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        line-height: 1.02;
-        color: #1f2430;
+        margin: 0 0 22px;
+        font-family: 'Newsreader', serif;
+        font-size: 92px;
+        font-weight: 300;
+        letter-spacing: -0.025em;
+        line-height: 1;
       }
       .headline {
         margin: 0 0 16px;
-        color: #1d5c99;
-        font-size: 35px;
-        font-weight: 700;
-        letter-spacing: -0.015em;
-        line-height: 1.2;
+        color: #124d3b;
+        font-size: 33px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .tagline {
         margin: 0;
-        color: #565d6b;
-        font-size: 25px;
-        font-weight: 600;
+        color: #565148;
+        font-size: 27px;
       }
-      .bottom {
-        display: flex;
-        align-items: center;
-        padding-top: 38px;
-        border-top: 2px solid #f0ebe1;
+      .portrait {
+        width: 318px;
+        height: 340px;
+        border: 1px solid #cbc2b0;
+        border-radius: 12px;
+        object-fit: cover;
+        object-position: center 20%;
+        box-shadow: 0 24px 48px -24px rgb(33 31 28 / 40%);
       }
       .skills {
         display: flex;
-        align-items: center;
         justify-content: space-between;
-        width: 100%;
-        gap: 14px;
         list-style: none;
         margin: 0;
-        padding: 0;
-      }
-      .skill-chip {
-        flex: 1 1 auto;
-        text-align: center;
-        padding: 14px 20px;
-        border-radius: 999px;
-        background: #e6eff8;
-        border: 1px solid #cfe1f3;
-        color: #154675;
-        font-size: 23px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
+        padding: 26px 0 0;
+        border-top: 2px solid #cbc2b0;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 25px;
+        font-weight: 500;
         white-space: nowrap;
       }
     </style>
   </head>
   <body>
-    <div class="canvas">
-      <div class="sheet">
-        <div class="top">
-          <div class="identity">
-            ${
-              portraitDataUri
-                ? `<img class="portrait" src="${portraitDataUri}" alt="${escapeHtml(profile.portraitAlt ?? name)}" />`
-                : ''
-            }
-            <div class="identity-text">
-              <h1>${escapeHtml(name)}</h1>
-              <p class="headline">${escapeHtml(profile.headline)}</p>
-              <p class="tagline">15+ years · Architect, Team Lead &amp; CTO</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bottom">
-          <ul class="skills" aria-label="Core stack">
-            ${skills.map((skill) => `<li class="skill-chip">${escapeHtml(skill)}</li>`).join('\n            ')}
-          </ul>
-        </div>
+    <main>
+      <div>
+        <svg class="mark" width="64" height="64" viewBox="0 0 36 36" fill="none">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="5" stroke="#124d3b" stroke-width="1.5" />
+          <path d="${MONOGRAM.e}" stroke="#211f1c" stroke-width="1.8" stroke-linecap="square" />
+          <path d="${MONOGRAM.b}" stroke="#124d3b" stroke-width="1.8" stroke-linecap="square" />
+        </svg>
+        <h1>${escapeHtml(name)}</h1>
+        <p class="headline">${escapeHtml(profile.headline)}</p>
+        <p class="tagline">15+ years · Architect, Team Lead &amp; CTO</p>
       </div>
-    </div>
+      ${
+        portraitDataUri
+          ? `<img class="portrait" src="${portraitDataUri}" alt="${escapeHtml(profile.portraitAlt ?? name)}" />`
+          : ''
+      }
+    </main>
+    <ul class="skills" aria-label="Core stack">
+      ${skills.map((skill) => `<li>${escapeHtml(skill)}</li>`).join('\n      ')}
+    </ul>
   </body>
 </html>`
 }

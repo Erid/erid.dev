@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { basename, extname, join, normalize } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium, type Page } from 'playwright'
 import { parse } from 'yaml'
 import type { z } from 'astro/zod'
@@ -120,6 +121,7 @@ async function main(): Promise<void> {
     profile,
     resume: primary.resume,
     portraitDataUri: readAssetDataUri(profile.portrait),
+    fontFaces: embeddedFontFaces(),
   })
   await renderPdfsAndSocialCard(targets, local, profile, socialCardHtml, ogOutPath)
 
@@ -161,6 +163,24 @@ function readAssetDataUri(relativePath: string | undefined): string | undefined 
   const ext = extname(fullPath).toLowerCase()
   const mime = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : (MIME_TYPES[ext] ?? 'image/png')
   return `data:${mime};base64,${readFileSync(fullPath).toString('base64')}`
+}
+
+/** The site's own fonts, inlined so the social card looks the same on every machine that builds it. */
+function embeddedFontFaces(): string {
+  return [
+    ['Newsreader', '300', '@fontsource/newsreader/files/newsreader-latin-300-normal.woff2'],
+    ['Inter', '100 900', '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'],
+    [
+      'IBM Plex Mono',
+      '500',
+      '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
+    ],
+  ]
+    .map(([family, weight, specifier]) => {
+      const file = readFileSync(fileURLToPath(import.meta.resolve(specifier as string)))
+      return `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${file.toString('base64')}) format('woff2')}`
+    })
+    .join('')
 }
 
 async function renderPdfsAndSocialCard(
