@@ -1,0 +1,57 @@
+---
+import ArrowLeftIcon from '@lucide/astro/icons/arrow-left'
+
+interface Props {
+  title: string
+  /** Small mono line above the title. */
+  eyebrow?: string | undefined
+  lead?: string | undefined
+  /** The parent page first, then any related page. */
+  breadcrumbs?: { label: string; href: string }[]
+}
+
+const { title, eyebrow, lead, breadcrumbs = [] } = Astro.props
+---
+
+<header>
+  {breadcrumbs.length > 0 && (
+    <nav aria-label="Breadcrumb">
+      {breadcrumbs.map(({ label, href }, index) => (
+        <a class="link" href={href}>
+          {index === 0 && <ArrowLeftIcon size={14} aria-hidden="true" />}
+          {label}
+        </a>
+      ))}
+    </nav>
+  )}
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1>{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  header {
+    margin-bottom: var(--space-6);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-bottom: var(--space-5);
+    font-size: var(--step--1);
+  }
+  h1 {
+    max-width: 50rem;
+    margin-bottom: var(--space-4);
+    font-size: clamp(2rem, 1.7rem + 1.6vw, 2.9rem);
+    line-height: 1.12;
+  }
+  .lead {
+    max-width: var(--prose-width);
+    margin-bottom: 0;
+    color: var(--ink-muted);
+    font-size: clamp(1.05rem, 1rem + 0.25vw, 1.175rem);
+    line-height: 1.55;
+  }
+</style>

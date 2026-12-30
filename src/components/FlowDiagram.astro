@@ -7,10 +7,12 @@ interface Props {
 
 const { diagram } = Astro.props
 const { caption, lanes } = diagram
+// Up to three stages fit side by side even on a phone.
+const short = lanes.length === 1 && lanes.every(({ stages }) => stages.length <= 3)
 ---
 
 <!-- Real text in HTML rather than an image, so it stays legible at every size and to every reader. -->
-<figure class="diagram">
+<figure class:list={['diagram', { short }]}>
   <figcaption>{caption}</figcaption>
   <div class="lanes">
     {lanes.map(({ label, stages }) => (
@@ -69,6 +71,7 @@ const { caption, lanes } = diagram
     padding: 0;
   }
   li {
+    --flow: flow-down;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -112,10 +115,13 @@ const { caption, lanes } = diagram
     }
   }
   /*
-   * Lanes run left to right once every stage has room for its note. A lone lane gets there sooner
-   * than two that share the width.
+   * Lanes run left to right once every stage has room for its note. A short lone lane gets there
+   * sooner than the rest.
    */
   @container (width >= 40rem) {
+    li {
+      --flow: flow-right;
+    }
     ol {
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
@@ -129,15 +135,18 @@ const { caption, lanes } = diagram
     }
   }
   @container (width >= 17rem) {
-    .lane:only-child ol {
+    .short li {
+      --flow: flow-right;
+    }
+    .short ol {
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
       gap: var(--wire);
     }
-    .lane:only-child li {
+    .short li {
       padding-inline: 0.5rem;
     }
-    .lane:only-child li + li::before {
+    .short li + li::before {
       inset: 50% auto auto calc(-1 * var(--wire) - 1px);
       width: var(--wire);
       height: 1.5px;
@@ -149,16 +158,7 @@ const { caption, lanes } = diagram
     :global(.flow-trigger:is(:hover, :focus-within)) li + li::before,
     .diagram:hover li + li::before {
       --dash: var(--accent);
-      animation: flow-down 0.6s linear infinite;
-    }
-    .diagram:has(.lane:only-child):hover li + li::before {
-      animation-name: flow-right;
-    }
-    @container (width >= 40rem) {
-      :global(.flow-trigger:is(:hover, :focus-within)) li + li::before,
-      .diagram:hover li + li::before {
-        animation-name: flow-right;
-      }
+      animation: var(--flow) 0.6s linear infinite;
     }
   }
   @keyframes flow-down {

@@ -4,6 +4,19 @@ order: 4
 category: Incident response
 summary: Resolved a launch-period GraphQL subscription overload in a delivery platform. Added
   automated stress testing to catch future fan-out regressions.
+diagram:
+  caption: From overload to prevention
+  lanes:
+    - stages:
+        - title: Overload
+          note: Order service at peak
+        - title: Root cause
+          note: Subscription feedback loop
+          highlight: true
+        - title: Live fix
+          note: Order flow back in minutes
+        - title: Stress tests
+          note: Before future releases
 role: Chief Technology Officer · GoPato
 technologies:
   - GraphQL
@@ -19,9 +32,7 @@ outcomes:
     connection feedback loop on every new order.
   - Shipped a live fix that restored order flow within minutes, followed by stress testing to catch
     subscription fan-out issues before production.
-images:
-  - src: images/gopato-graphql-incident-overview.svg
-    alt: 'Conceptual overview: Observe overload → Fix subscription → Stress test'
+images: []
 relatedExperience: gopato
 caseStudy:
   published: true

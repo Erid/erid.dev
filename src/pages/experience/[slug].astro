@@ -1,7 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import ArrowLeftIcon from '@lucide/astro/icons/arrow-left'
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
 import CaseStudy from '../../components/CaseStudy.astro'
+import PageHeader from '../../components/PageHeader.astro'
+import PostCard from '../../components/PostCard.astro'
+import RailSection from '../../components/RailSection.astro'
+import TechnologyList from '../../components/TechnologyList.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { formatRange, formatRoleDuration } from '../../lib/content/dates.ts'
 import { getExperience, getPosts, getProjects } from '../../lib/content/queries.ts'
@@ -40,64 +44,66 @@ const { role, studies, articles } = Astro.props
   description={`Case study: ${role.title} at ${role.employer} (${formatRange(role.start, role.end)}).`}
 >
   <div class="container page">
-    <p>
-      <a class="back" href="/experience/">
-        <ArrowLeftIcon size={16} aria-hidden="true" /> All experience
-      </a>
-    </p>
-    <p class="eyebrow">
-      {formatRange(role.start, role.end)} · {formatRoleDuration(role.start, role.end)}
-    </p>
-    <h1>{role.title}</h1>
-    <p class="employer">{role.employer}</p>
-    <p class="prose">{role.contributions.join(' ')}</p>
+    <PageHeader
+      title={role.title}
+      eyebrow={`${formatRange(role.start, role.end)} · ${formatRoleDuration(role.start, role.end)}`}
+      lead={[role.employer, role.location].filter(Boolean).join(' · ')}
+      breadcrumbs={[{ label: 'All experience', href: '/experience/' }]}
+    />
+    <RailSection id="role" heading="The role">
+      <ul class="contributions">
+        {role.contributions.map((contribution) => (
+          <li>{contribution}</li>
+        ))}
+      </ul>
+      <TechnologyList technologies={role.technologies} />
+    </RailSection>
     {role.caseStudy.published && <CaseStudy study={role.caseStudy} />}
-    {studies.map((study) => (
-      <article class="study-block">
-        <h2>
-          <a href={`/projects/${study.id}/`}>{study.data.title}</a>
-        </h2>
-        <p class="lead prose">{study.data.summary}</p>
-        <a href={`/projects/${study.id}/`}>Read case study</a>
-      </article>
-    ))}
-    {articles.map((article) => (
-      <article class="study-block">
-        <h2>
-          <a href={`/writing/${article.id}/`}>{article.data.title}</a>
-        </h2>
-        <p class="lead prose">{article.data.summary}</p>
-        <a href={`/writing/${article.id}/`}>Read article</a>
-      </article>
-    ))}
+    {studies.length > 0 && (
+      <RailSection id="case-studies" heading="Case studies">
+        {studies.map((study) => (
+          <article class="study">
+            <h3>{study.data.title}</h3>
+            <p>{study.data.summary}</p>
+            <a class="link" href={`/projects/${study.id}/`}>
+              Read case study <span class="visually-hidden">: {study.data.title}</span>
+              <ArrowRightIcon size={15} aria-hidden="true" />
+            </a>
+          </article>
+        ))}
+      </RailSection>
+    )}
+    {articles.length > 0 && (
+      <RailSection id="articles" heading="Writing">
+        <div class="articles">
+          {articles.map((article) => (
+            <PostCard post={article} />
+          ))}
+        </div>
+      </RailSection>
+    )}
   </div>
 </BaseLayout>
 
 <style>
-  .page {
-    padding-block: var(--space-6);
+  .contributions {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+    padding-inline-start: 1.1rem;
   }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
+  .contributions li::marker {
+    color: var(--line-strong);
   }
-  h1 {
-    margin-bottom: var(--space-1);
-  }
-  .employer {
-    margin: 0 0 var(--space-4);
-    font-size: var(--step-1);
-    font-weight: 500;
-    color: var(--ink-muted);
-  }
-  .study-block {
+  .study + .study {
     margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--line);
   }
-  .lead {
-    font-size: var(--step-1);
+  .study p {
+    margin-bottom: var(--space-2);
     color: var(--ink-muted);
+  }
+  .articles {
+    display: grid;
+    gap: var(--space-4);
   }
 </style>

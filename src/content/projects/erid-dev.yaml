@@ -17,8 +17,8 @@ features:
     description: Select a skill to see where I used it and for how long. The estimate counts
       overlapping months only once, even when I held two roles at the same time.
   - name: From role to case study
-    description: Scan the three most recent roles on the homepage, then follow links from
-      individual jobs to engineering decisions, project outcomes and technical articles.
+    description: Start with recent employers and dates near the top of the homepage, then follow
+      links from individual jobs to engineering decisions, project outcomes and technical articles.
   - name: Project demo videos
     description: Watch a demo like Loopshelf’s in a video player without leaving the project
       page. Closing the player pauses the video.

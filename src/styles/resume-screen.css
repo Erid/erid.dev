@@ -1,0 +1,86 @@
+/* The résumé page on screen, in the site's editorial style. The PDFs never see these rules. */
+@media screen {
+  .resume-sheet {
+    border-top-width: 3px;
+  }
+
+  .resume-sheet .portrait-wrap .portrait {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+
+  .resume-sheet .identity {
+    align-items: flex-start;
+  }
+
+  .resume-sheet .headline {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .resume-sheet :is(.summary-heading, .experience-section h2, .side-section h2) {
+    color: var(--warm);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+  }
+
+  .resume-sheet :is(.experience-section h2, .side-section h2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .resume-sheet .summary-section {
+    padding: 0 0 0 var(--space-4);
+    background: none;
+    border-inline-start-width: 2px;
+    border-radius: 0;
+  }
+
+  .resume-sheet .summary-prose {
+    max-width: 52rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.5;
+  }
+
+  .resume-sheet .role h3 {
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+
+  .resume-sheet .range {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+  }
+
+  .resume-sheet :is(.role li, .role-description) {
+    font-size: 0.95rem;
+  }
+
+  .resume-sheet .side-section {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .resume-sheet .skill-group dt {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .resume-sheet :is(.edu-qualification, .language-name) {
+    font-weight: 600;
+  }
+
+  .resume-sheet :is(.edu-range, .language-level) {
+    font-size: var(--step--1);
+  }
+}

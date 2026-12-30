@@ -3,6 +3,7 @@ import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
 import { formatRange } from '../lib/content/dates.ts'
 import { getPosts, getProjects } from '../lib/content/queries.ts'
 import type { Experience } from '../lib/content/schemas.ts'
+import TechnologyList from './TechnologyList.astro'
 
 interface Props {
   id: string
@@ -12,6 +13,8 @@ interface Props {
 }
 
 const { id, role, compact = false } = Astro.props
+// Compact entries sit under a section heading; full ones come right after the page title.
+const Heading = compact ? 'h3' : 'h2'
 
 const [projects, posts] = await Promise.all([getProjects(), getPosts()])
 const contributions = role.contributions.slice(0, compact ? 1 : undefined)
@@ -45,9 +48,9 @@ const stories = [
     {meta && <p class="meta">{meta}</p>}
   </div>
   <div class="what">
-    <h3>
+    <Heading class="title">
       {role.title} <span class="employer">{role.employer}</span>
-    </h3>
+    </Heading>
     {contributions.length > 1 ? (
       <ul class="contributions">
         {contributions.map((contribution) => (
@@ -57,12 +60,10 @@ const stories = [
     ) : (
       <p class="description">{contributions[0]}</p>
     )}
-    {!compact && role.technologies.length > 0 && (
-      <ul class="technologies" aria-label="Technologies" role="list">
-        {role.technologies.map((technology) => (
-          <li>{technology}</li>
-        ))}
-      </ul>
+    {!compact && (
+      <div class="technologies">
+        <TechnologyList technologies={role.technologies} />
+      </div>
     )}
     {stories.length > 0 && (
       <ul
@@ -110,9 +111,10 @@ const stories = [
   .meta {
     color: var(--ink-muted);
   }
-  h3 {
+  .title {
     margin-bottom: var(--space-2);
     font-size: clamp(1.25rem, 1.18rem + 0.3vw, 1.4rem);
+    font-weight: 400;
     text-wrap: wrap;
   }
   .employer {
@@ -121,7 +123,8 @@ const stories = [
     font-size: 0.95rem;
     font-weight: 500;
     letter-spacing: 0;
-    white-space: nowrap;
+    /* Moves to the next line as a unit when it fits there. */
+    display: inline-block;
   }
   .employer::before {
     content: '· ' / '';
@@ -141,18 +144,7 @@ const stories = [
     color: var(--line-strong);
   }
   .technologies {
-    display: flex;
-    flex-wrap: wrap;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: var(--step--2);
-    line-height: 1.8;
-  }
-  .technologies li:not(:last-child)::after {
-    content: '\00a0·\00a0' / '';
+    margin-top: var(--space-3);
   }
   .stories {
     display: grid;

@@ -1,30 +1,44 @@
 ---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+import PageHeader from '../components/PageHeader.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
+
+const destinations = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects and case studies', href: '/projects/' },
+  { label: 'Experience', href: '/experience/' },
+  { label: 'Résumé', href: '/resume/' },
+]
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist.">
   <div class="container page">
-    <h1>Page not found</h1>
-    <p class="prose">That address does not lead anywhere. Try one of these instead:</p>
-    <ul>
-      <li>
-        <a href="/">Home</a>
-      </li>
-      <li>
-        <a href="/experience/">Experience</a>
-      </li>
-      <li>
-        <a href="/projects/">Projects & case studies</a>
-      </li>
-      <li>
-        <a href="/resume/">Résumé</a>
-      </li>
+    <PageHeader
+      eyebrow="Error 404"
+      title="Page not found"
+      lead="That address does not lead anywhere. Try one of these instead."
+    />
+    <ul role="list">
+      {destinations.map(({ label, href }) => (
+        <li>
+          <a class="link" href={href}>
+            {label} <ArrowRightIcon size={15} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
 </BaseLayout>
 
 <style>
-  .page {
-    padding-block: var(--space-6);
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
   }
 </style>

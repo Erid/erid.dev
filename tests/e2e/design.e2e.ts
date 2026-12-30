@@ -14,6 +14,7 @@ const ROUTES = [
   '/experience/empat-speech/',
   '/projects/',
   '/projects/empat-speech-llm/',
+  '/projects/gopato-graphql-incident/',
   '/projects/loopshelf/',
   '/writing/',
   '/writing/aws-amplify-gen-2-cloudformation-limits/',
@@ -196,11 +197,17 @@ describe('homepage', () => {
 
 describe('accessibility', () => {
   for (const scheme of ['light', 'dark'] as const) {
-    it(`has no axe violations on the homepage in the ${scheme} theme`, async () => {
-      const page = await browser.newPage({ colorScheme: scheme, reducedMotion: 'reduce' })
-      await page.goto(origin)
-      assert.deepEqual(await axeViolations(page), [])
-      await page.close()
+    it(`has no axe violations on any page in the ${scheme} theme`, async () => {
+      const context = await browser.newContext({ colorScheme: scheme, reducedMotion: 'reduce' })
+      const results = await Promise.all(
+        ROUTES.map(async (route) => {
+          const page = await context.newPage()
+          await page.goto(origin + route)
+          return (await axeViolations(page)).map((violation) => `${route} ${violation}`)
+        }),
+      )
+      assert.deepEqual(results.flat(), [])
+      await context.close()
     })
   }
 })

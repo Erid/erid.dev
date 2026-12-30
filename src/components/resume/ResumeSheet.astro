@@ -1,5 +1,6 @@
 ---
 import '../../styles/resume.css'
+import '../../styles/resume-screen.css'
 import '../../styles/resume-print.css'
 import ContactEmail from '../ContactEmail.astro'
 import Portrait from '../Portrait.astro'
@@ -62,7 +63,7 @@ const links = [{ label: displayUrl(resume.website), url: resume.website }, ...pr
         </div>
       </div>
     </div>
-    {showDownload && <ResumeDownload align="end" />}
+    {showDownload && <ResumeDownload variant="quiet" align="end" />}
   </header>
 
   <section class="summary-section" aria-labelledby="summary-heading">
