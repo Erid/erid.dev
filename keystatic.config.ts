@@ -1,87 +1,15 @@
 import { collection, config, fields, singleton } from '@keystatic/core'
+import {
+  caseStudy,
+  imageRefs,
+  links,
+  printDetail,
+  projectBrief,
+  projectDiagram,
+  textList,
+} from './keystatic.fields.ts'
 
 // Field names must match src/lib/content/schemas.ts; tests/keystatic-schema.test.ts checks this.
-
-const links = (label: string) =>
-  fields.array(
-    fields.object({
-      label: fields.text({ label: 'Label', validation: { isRequired: true } }),
-      url: fields.url({ label: 'URL', validation: { isRequired: true } }),
-    }),
-    { label, itemLabel: (props) => props.fields.label.value || 'Link' },
-  )
-
-const textList = (label: string) =>
-  fields.array(fields.text({ label: 'Item', validation: { isRequired: true } }), {
-    label,
-    itemLabel: (props) => props.value || 'Item',
-  })
-
-const imageRefs = (label: string) =>
-  fields.array(
-    fields.object({
-      src: fields.text({
-        label: 'Path relative to src/assets',
-        validation: { isRequired: true },
-      }),
-      alt: fields.text({ label: 'Alt text', validation: { isRequired: true } }),
-    }),
-    { label, itemLabel: (props) => props.fields.src.value || 'Image' },
-  )
-
-const caseStudy = () =>
-  fields.object(
-    {
-      published: fields.checkbox({
-        label: 'Publish case study page',
-        description: 'Leave off until the story is approved and complete.',
-        defaultValue: false,
-      }),
-      challenge: fields.text({
-        label: 'The challenge',
-        description:
-          'Separate paragraphs with a blank line. Wrap inline code in `backticks` and code blocks in ``` fences.',
-        multiline: true,
-      }),
-      contribution: fields.text({
-        label: 'My contribution',
-        description:
-          'Separate paragraphs with a blank line. Wrap inline code in `backticks` and code blocks in ``` fences.',
-        multiline: true,
-      }),
-      decisions: fields.text({
-        label: 'Decisions and trade-offs',
-        description:
-          'Separate paragraphs with a blank line. Wrap inline code in `backticks` and code blocks in ``` fences.',
-        multiline: true,
-      }),
-      outcomes: fields.text({
-        label: 'Verified outcomes and lessons',
-        description:
-          'Separate paragraphs with a blank line. Wrap inline code in `backticks` and code blocks in ``` fences.',
-        multiline: true,
-      }),
-    },
-    { label: 'Case study' },
-  )
-
-const PRINT_DETAIL_LABELS = {
-  '': 'Same as the shared résumé',
-  full: 'Full: title, employer, dates, and bullets',
-  brief: 'Brief: listed under Earlier experience',
-  hidden: 'Hidden: left out of the PDF',
-} as const
-
-// Print detail only changes the PDF; the website always shows every role in full.
-const printDetail = <const T extends keyof typeof PRINT_DETAIL_LABELS>(
-  values: readonly T[],
-  defaultValue: T,
-) =>
-  fields.select({
-    label: 'Detail in the PDF',
-    options: values.map((value) => ({ label: PRINT_DETAIL_LABELS[value], value })),
-    defaultValue,
-  })
 
 const monthPattern = {
   regex: /^\d{4}-(0[1-9]|1[0-2])$/,
@@ -106,6 +34,37 @@ export default config({
           label: 'Introduction',
           multiline: true,
           validation: { isRequired: true },
+        }),
+        hero: fields.object(
+          {
+            lines: textList('Headline, one line per item (wrap one phrase in *asterisks*)'),
+            summary: fields.text({
+              label: 'Summary (two sentences)',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+            proof: fields.array(
+              fields.object({
+                figure: fields.text({ label: 'Figure', validation: { isRequired: true } }),
+                label: fields.text({ label: 'What it means', validation: { isRequired: true } }),
+                highlight: fields.checkbox({ label: 'Use the accent color', defaultValue: false }),
+              }),
+              {
+                label: 'Proof points (up to three)',
+                itemLabel: (props) => props.fields.figure.value || 'Proof point',
+              },
+            ),
+          },
+          { label: 'Homepage opening' },
+        ),
+        availability: fields.text({
+          label: 'Availability status (optional)',
+          description: 'Shown at the top of the homepage. Leave blank to hide it.',
+        }),
+        targetRoles: fields.text({ label: 'Target roles (one sentence, optional)' }),
+        timeZone: fields.text({
+          label: 'Time zone (IANA name, optional)',
+          description: 'For example America/Costa_Rica. Used to show the current local time.',
         }),
         biography: fields.text({ label: 'Biography (about page)', multiline: true }),
         hobbies: fields.array(
@@ -236,6 +195,10 @@ export default config({
         technologies: textList('Technologies'),
         links: links('Links'),
         caseStudy: caseStudy(),
+        featured: fields.checkbox({
+          label: 'Show among the homepage’s selected roles',
+          defaultValue: false,
+        }),
         published: fields.checkbox({ label: 'Published', defaultValue: true }),
       },
     }),
@@ -292,11 +255,17 @@ export default config({
           label: 'Display order (optional)',
           description: 'Lower numbers appear first. Leave blank to sort by date.',
         }),
+        category: fields.text({
+          label: 'Category (optional)',
+          description: 'Short kind of work shown above the title, for example AI systems.',
+        }),
         summary: fields.text({
           label: 'Summary (problem and contribution)',
           multiline: true,
           validation: { isRequired: true },
         }),
+        brief: projectBrief(),
+        diagram: projectDiagram(),
         role: fields.text({ label: 'My role' }),
         date: fields.text({
           label: 'Date (YYYY-MM, optional)',

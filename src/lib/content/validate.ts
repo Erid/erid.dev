@@ -151,6 +151,9 @@ function checkProjects({ experience, projects = {} }: ContentSet): string[] {
       problems.push(`projects/${id}: unknown related experience "${related}"`)
     }
     problems.push(...checkCaseStudy(`projects/${id}`, project.caseStudy))
+    if (project.featured && !project.brief) {
+      problems.push(`projects/${id}: featured project needs a brief`)
+    }
   }
   return problems
 }

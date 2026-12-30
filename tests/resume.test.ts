@@ -168,6 +168,7 @@ test('renderResumeDocx generates a valid .docx archive from the résumé model',
     headline: 'Senior Full Stack Engineer',
     location: 'Costa Rica',
     introduction: 'Intro',
+    hero: { lines: ['Headline'], summary: 'Summary' },
     links: [{ label: 'GitHub', url: 'https://github.com/Erid' }],
     languages: [{ name: 'English', proficiency: 'Full professional proficiency' }],
   })
@@ -214,6 +215,7 @@ test('social preview helpers lead with core skills and render the 1200x630 card 
     headline: 'Senior Full Stack & AI Engineer',
     location: 'Escazú, Costa Rica',
     introduction: 'I build web and mobile products from architecture through delivery.',
+    hero: { lines: ['Headline'], summary: 'Summary' },
     links: [{ label: 'GitHub', url: 'https://github.com/Erid' }],
     languages: [{ name: 'English', proficiency: 'Full professional proficiency' }],
   })

@@ -11,7 +11,7 @@ import {
   resumeProfileSchema,
   resumeSchema,
 } from '../src/lib/content/schemas.ts'
-import { parseInlineCode, parseProseBlocks } from '../src/lib/content/prose.ts'
+import { parseEmphasis, parseInlineCode, parseProseBlocks } from '../src/lib/content/prose.ts'
 import { buildSkillSummaries, formatDuration } from '../src/lib/content/skills.ts'
 import type { ContentSet } from '../src/lib/content/validate.ts'
 import { validateContent } from '../src/lib/content/validate.ts'
@@ -63,6 +63,24 @@ function baseSet(overrides: Partial<ContentSet> = {}): ContentSet {
     resumeProfiles: { staff: baseProfile() },
     ...overrides,
   }
+}
+
+function profileInput(overrides: Record<string, unknown> = {}) {
+  return {
+    firstName: 'Erid',
+    lastName: 'Baldioceda',
+    headline: 'Senior Full Stack Engineer',
+    location: 'Costa Rica',
+    introduction: 'Intro',
+    hero: { lines: ['Building *things*'], summary: 'Summary' },
+    ...overrides,
+  }
+}
+
+const brief = { challenge: 'It was hard.', contribution: 'I built it.', outcome: 'It works.' }
+
+function projectInput(overrides: Record<string, unknown> = {}) {
+  return { entry: 'Tool', title: 'Tool', summary: 'Summary', published: true, ...overrides }
 }
 
 test('a consistent content set has no problems', () => {
@@ -148,24 +166,12 @@ test('date precision is enforced and empty optional fields count as absent', () 
 })
 
 test('profile firstName and lastName format as fullName', () => {
-  const profile = profileSchema.parse({
-    firstName: 'Erid',
-    lastName: 'Baldioceda',
-    headline: 'Senior Full Stack Engineer',
-    location: 'Costa Rica',
-    introduction: 'Intro',
-  })
+  const profile = profileSchema.parse(profileInput())
   assert.equal(fullName(profile), 'Erid Baldioceda')
 })
 
 test('profile schedulingUrl accepts https URLs and normalizes empty values', () => {
-  const base = {
-    firstName: 'Erid',
-    lastName: 'Baldioceda',
-    headline: 'Senior Full Stack Engineer',
-    location: 'Costa Rica',
-    introduction: 'Intro',
-  }
+  const base = profileInput()
   const parsedValid = profileSchema.parse({
     ...base,
     schedulingUrl: 'https://meet.erid.dev',
@@ -179,6 +185,54 @@ test('profile schedulingUrl accepts https URLs and normalizes empty values', () 
   assert.equal(parsedNull.schedulingUrl, undefined)
 
   assert.throws(() => profileSchema.parse({ ...base, schedulingUrl: 'javascript:alert(1)' }))
+})
+
+test('the profile time zone must be a real IANA name, and blank homepage fields count as absent', () => {
+  const parsed = profileSchema.parse(profileInput({ timeZone: 'America/Costa_Rica' }))
+  assert.equal(parsed.timeZone, 'America/Costa_Rica')
+  assert.throws(() => profileSchema.parse(profileInput({ timeZone: 'Costa Rica' })))
+
+  const blank = profileSchema.parse(profileInput({ availability: '', targetRoles: '' }))
+  assert.equal(blank.availability, undefined)
+  assert.equal(blank.targetRoles, undefined)
+})
+
+test('project briefs enforce their length limits', () => {
+  const parse = (overrides: Record<string, unknown>) =>
+    projectSchema.parse(projectInput({ brief: { ...brief, ...overrides } }))
+  assert.equal(parse({}).brief?.highlightOutcome, false)
+  assert.throws(() => parse({ challenge: 'x'.repeat(161) }))
+  assert.throws(() => parse({ contribution: 'x'.repeat(241) }))
+  assert.throws(() => parse({ outcome: 'x'.repeat(161) }))
+  assert.throws(() => parse({ outcome: '' }), 'a half-written brief is an error, not an absent one')
+})
+
+test('groups the editor saves untouched count as absent', () => {
+  const project = projectSchema.parse(
+    projectInput({
+      brief: { challenge: '', contribution: '', outcome: '', highlightOutcome: false },
+      diagram: { caption: '', lanes: [] },
+    }),
+  )
+  assert.equal(project.brief, undefined)
+  assert.equal(project.diagram, undefined)
+})
+
+test('a featured project without a brief is reported', () => {
+  const problems = (overrides: Record<string, unknown>) =>
+    validateContent(baseSet({ projects: { tool: projectSchema.parse(projectInput(overrides)) } }))
+  assert.match(problems({ featured: true })[0] ?? '', /projects\/tool: featured project needs/)
+  assert.deepEqual(problems({ featured: true, brief }), [])
+  assert.deepEqual(problems({ featured: false }), [])
+})
+
+test('parseEmphasis marks the asterisk-wrapped phrase and leaves plain lines whole', () => {
+  assert.deepEqual(parseEmphasis('systems *from architecture* on'), [
+    { text: 'systems ', emphasis: false },
+    { text: 'from architecture', emphasis: true },
+    { text: ' on', emphasis: false },
+  ])
+  assert.deepEqual(parseEmphasis('no emphasis'), [{ text: 'no emphasis', emphasis: false }])
 })
 
 test('projects sort by explicit order first, then by date and title', () => {

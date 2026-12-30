@@ -1,8 +1,46 @@
 entry: empat-speech-llm
 title: LLM Story Generation & Clinical Progress Reports
 order: 1
+category: AI systems
 summary: Built production workflows for personalized visual stories and clinical progress reports.
   Combined structured LLM output with calculated metrics and source-session references.
+brief:
+  challenge: >-
+    Two hard problems: illustrated stories whose characters stay consistent from page to page, and
+    clinical reports therapists can verify.
+  contribution: >-
+    I built both pipelines. Bedrock generates structured story context, then Gemini illustrates it
+    through a swappable provider layer. Reports pair metrics calculated in code with a strict output
+    schema and session citations.
+  outcome: >-
+    Stories stream in as they're generated, and therapists review a drafted report in minutes instead
+    of writing one for hours.
+  highlightOutcome: true
+diagram:
+  caption: Two pipelines on AWS Bedrock
+  lanes:
+    - label: Stories
+      stages:
+        - title: Therapy goals
+          note: Speech and language targets
+        - title: Story context
+          note: Bedrock, structured characters
+          highlight: true
+        - title: Image adapter
+          note: Swappable, currently Gemini
+        - title: Live updates
+          note: Text and art over SSE
+    - label: Reports
+      stages:
+        - title: Session records
+          note: Therapist notes
+        - title: Exact metrics
+          note: Calculated in code first
+        - title: Report draft
+          note: Bedrock, strict schema
+          highlight: true
+        - title: Cited report
+          note: Claims link to sessions
 role: Full Stack Engineer · Empat Speech
 technologies:
   - AWS Bedrock
@@ -68,5 +106,5 @@ caseStudy:
   outcomes: Clinicians can generate cohesive multi-page visual stories with real-time SSE progress
     updates, present personalized questions tailored to each student's therapy goals, and produce
     structured, fact-checkable progress reports grounded in real session records.
-featured: false
+featured: true
 published: true

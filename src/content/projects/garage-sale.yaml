@@ -1,6 +1,7 @@
 entry: Garage Sale Platform
 title: Garage Sale Platform
 order: 5
+category: Bilingual storefront
 summary: A bilingual garage sale catalog where buyers send their cart through WhatsApp and
   sellers track reservations, payments, and deliveries.
 role: Full-stack developer

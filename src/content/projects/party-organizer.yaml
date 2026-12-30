@@ -1,6 +1,7 @@
 entry: Party Organizer
 title: Party Organizer
 order: 6
+category: Realtime app
 summary: I built a birthday invitation that doubles as an RSVP tracker. Families reply once
   for everyone coming, and I can watch the headcounts for children and adults update live.
 role: Full-stack developer

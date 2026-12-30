@@ -1,6 +1,6 @@
 firstName: Erid
 lastName: Baldioceda
-headline: Full-Stack Engineer | Architecture & Product Delivery
+headline: Staff Software Engineer · Software Architect
 location: Escazú, Costa Rica
 introduction: >-
   I build web and mobile products from architecture through delivery, combining
@@ -8,6 +8,27 @@ introduction: >-
   CTO. I also build production LLM workflows with Claude and AWS Bedrock.
   My regular workflow includes AI-assisted planning, implementation, and
   testing, guided by reviewed plans and project-specific rules.
+hero:
+  lines:
+    - Building web and mobile
+    - systems *from architecture*
+    - through production delivery.
+  summary: >-
+    I'm Erid Baldioceda, a hands-on engineer with 15+ years building web and mobile products. I work
+    mainly with TypeScript, React, Node.js, and AWS, and have been a founding engineer, CTO, software
+    architect, and team lead.
+  proof:
+    - figure: 15+ years
+      label: Building web and mobile products.
+    - figure: ~80% less time
+      label: Estimated cut in therapists’ reporting and compliance work, using Claude.
+      highlight: true
+    - figure: 300+ organizations
+      label: Served by OfficeSpace, where I led the core floor-plan team of about six.
+availability: Open to new roles
+targetRoles: >-
+  Open to Senior, Staff, Tech Lead, Software Architect, and Founding Engineer roles.
+timeZone: America/Costa_Rica
 biography: >-
   I've been hooked on software development since I was young. I enjoy exploring
   new technologies, building projects, and finding better ways to work.
