@@ -1,13 +1,17 @@
 # Working in erid.dev
 
-Read this file before changing the repository. Use docs/project-plan.md for
-approved scope and docs/development.md for setup and command details.
+Read this file before changing the repository. Use docs/project-scope.md for
+approved scope, docs/design-specification.md for visual changes, and
+docs/development.md for setup and command details.
 
 ## Architecture and scope
 
 - This is an English-language static professional website built with Astro.
 - Prioritize a recruiter's scan: role, core stack, employers/dates, proof of work,
   and a direct résumé download. Keep longer stories optional.
+- The homepage shows selected work before experience on purpose. The career strip in
+  the opening keeps recent employers and dates early; do not remove one without the
+  other (docs/project-scope.md).
 - Content lives in repository files under src/content. Keystatic edits those files
   locally only.
 - Production builds must exclude the editor and its API routes.
@@ -59,7 +63,8 @@ approved scope and docs/development.md for setup and command details.
 
 - Test meaningful behavior, not implementation details or static text snapshots.
 - Validate production output when changing routing, drafts, editor exclusion, or PDF generation.
-- Inspect the rendered PDF when changing its template or selected content.
+- Inspect the rendered PDF when changing its template or selected content. Its look is
+  fixed in src/styles/resume-print.css, so site design changes must not alter it.
 - Keep secrets, infrastructure state, dependencies, and generated artifacts out of Git.
 - Do not publish, push, deploy, or change DNS without authorization for that action.
 - Summarize the result and validation concisely; cite concrete blockers.
