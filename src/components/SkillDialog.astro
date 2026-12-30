@@ -1,0 +1,207 @@
+---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+import XIcon from '@lucide/astro/icons/x'
+import type { SkillSummary } from '../lib/content/skills.ts'
+
+interface Props {
+  /** Buttons open this dialog through `commandfor`; CoreSkills adds fallbacks for older browsers. */
+  id: string
+  skill: SkillSummary
+}
+
+const { id, skill } = Astro.props
+const titleId = `${id}-title`
+const dialogAttrs = { closedby: 'any' } as Record<string, string>
+const closeAttrs = { commandfor: id, command: 'close' } as Record<string, string>
+---
+
+<dialog id={id} class="skill-dialog" aria-labelledby={titleId} {...dialogAttrs}>
+  <div class="inner">
+    <header>
+      <div>
+        <p class="eyebrow">Core skill</p>
+        <h2 id={titleId}>{skill.name}</h2>
+      </div>
+      <button
+        type="button"
+        class="close"
+        aria-label={`Close ${skill.name} details`}
+        autofocus
+        {...closeAttrs}
+      >
+        <XIcon size={18} aria-hidden="true" />
+      </button>
+    </header>
+
+    <dl>
+      <div>
+        <dt>Approximate time across roles</dt>
+        <dd>{skill.approximateDuration}</dd>
+      </div>
+      <div>
+        <dt>Positions used</dt>
+        <dd>{`${skill.roles.length} ${skill.roles.length === 1 ? 'role' : 'roles'}`}</dd>
+      </div>
+    </dl>
+    <p class="note muted">
+      Estimated from the dates of roles using this skill; overlapping months are counted once.
+    </p>
+
+    {skill.description && <p>{skill.description}</p>}
+
+    <h3>Positions where I used {skill.name}</h3>
+    {skill.roles.length > 0 ? (
+      <ul role="list">
+        {skill.roles.map((role) => (
+          <li>
+            <div class="role">
+              <a href={`/experience/#role-${role.id}`}>
+                {role.title} <span class="employer">{role.employer}</span>
+              </a>
+              <span class="dates">
+                {role.range} · {role.duration}
+              </span>
+            </div>
+            {role.caseStudyHref && (
+              <a class="link" href={role.caseStudyHref}>
+                Case study <span class="visually-hidden">from {role.employer}</span>
+                <ArrowRightIcon size={14} aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="muted">Used across architecture and engineering engagements.</p>
+    )}
+  </div>
+</dialog>
+
+<style>
+  .skill-dialog {
+    width: min(100% - 2rem, 34rem);
+    max-height: min(85dvh, 42rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .skill-dialog:modal {
+    overscroll-behavior: contain;
+  }
+  .skill-dialog::backdrop {
+    background: rgb(16 15 14 / 62%);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .inner {
+    padding: var(--space-5);
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .eyebrow {
+    margin-bottom: var(--space-1);
+  }
+  h2 {
+    margin: 0;
+  }
+  .close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .close:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+  }
+  dl > div {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--bg-sunken);
+  }
+  dt {
+    color: var(--ink-muted);
+    font-size: var(--step--2);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  .note {
+    font-size: var(--step--2);
+  }
+
+  h3 {
+    margin: var(--space-5) 0 var(--space-2);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+  .role {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: 0.15rem;
+  }
+  .role a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .role a:hover {
+    text-decoration: underline;
+  }
+  .employer {
+    color: var(--accent);
+    font-size: var(--step--1);
+  }
+  .dates {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+  }
+  .link {
+    font-size: var(--step--1);
+  }
+</style>

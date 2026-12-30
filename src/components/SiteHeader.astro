@@ -1,4 +1,7 @@
 ---
+import MenuIcon from '@lucide/astro/icons/menu'
+import XIcon from '@lucide/astro/icons/x'
+import Monogram from './Monogram.astro'
 import ResumeDownload from './ResumeDownload.astro'
 import ThemeToggle from './ThemeToggle.astro'
 
@@ -18,117 +21,194 @@ function isCurrent(href: string) {
 <header class="site-header">
   <div class="container bar">
     <a class="brand" href="/">
+      <Monogram />
       {name}
     </a>
-    <div class="download">
+    <!-- One menu for every width: a native popover on small screens, a plain row on large ones. -->
+    <div class="menu" id="site-menu" popover>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li class:list={{ home: item.href === '/' }}>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <ThemeToggle />
-      <ResumeDownload compact align="end" />
     </div>
-    <nav aria-label="Main">
-      <ul>
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ResumeDownload compact align="end" />
+    <button class="menu-button" type="button" popovertarget="site-menu" aria-label="Menu">
+      <MenuIcon class="icon-open" size={20} aria-hidden="true" />
+      <XIcon class="icon-close" size={20} aria-hidden="true" />
+    </button>
   </div>
 </header>
 
+<script>
+  // An open popover sits in the browser's top layer, where it would cover the page instead of
+  // joining the desktop row. Widening the window, or rotating a tablet, therefore closes it.
+  window.matchMedia('(min-width: 56rem)').addEventListener('change', () => {
+    document.querySelector<HTMLElement>('#site-menu:popover-open')?.hidePopover()
+  })
+</script>
+
 <style>
   .site-header {
+    --header-height: 3.5rem;
     position: relative;
     z-index: 30;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow-sm);
     view-transition-name: site-header;
   }
   .bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding-block: var(--space-3);
+    gap: var(--space-2);
+    min-height: var(--header-height);
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    margin-inline-end: auto;
     color: var(--ink);
-    font-weight: 700;
-    font-size: var(--step-1);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     letter-spacing: -0.015em;
     text-decoration: none;
+    white-space: nowrap;
   }
-  nav {
-    /* On narrow screens the links form a second row; the PDF action stays in the first. */
-    order: 3;
-    flex-basis: 100%;
+  .brand:hover {
+    color: var(--ink);
   }
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
     list-style: none;
     margin: 0;
     padding: 0;
   }
   nav a {
-    position: relative;
-    display: inline-block;
-    padding-block: var(--space-2);
     color: var(--ink-muted);
-    font-weight: 600;
     text-decoration: none;
   }
-  nav a:hover {
+  nav a:is(:hover, [aria-current='page']) {
     color: var(--ink);
   }
-  nav a[aria-current='page'] {
-    color: var(--ink);
-  }
-  nav a[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--accent);
-    border-radius: 1px;
-    view-transition-name: nav-indicator;
-  }
-  .download {
+  .menu-button {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 2.5rem;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-end: -0.35rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-button:hover {
+    border-color: var(--line-strong);
+  }
+  .icon-close,
+  .bar:has(.menu:popover-open) .icon-open {
+    display: none;
+  }
+  .bar:has(.menu:popover-open) .icon-close {
+    display: block;
   }
 
-  @media (max-width: 45.99rem) {
-    .brand {
-      font-size: 1rem;
+  @media (max-width: 55.99rem) {
+    .menu {
+      /* Absolute, not fixed: the header scrolls away with the page and so should its menu. */
+      position: absolute;
+      inset: calc(var(--header-height) + 1px) 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: var(--space-2) var(--gutter) var(--space-4);
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      color: var(--ink);
     }
+    nav a {
+      display: flex;
+      align-items: center;
+      min-height: 2.9rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+    }
+    nav a[aria-current='page'] {
+      color: var(--accent);
+    }
+  }
+  /* Room for the name, résumé, and menu buttons on 320px screens. */
+  @media (max-width: 23.5rem) {
     .bar {
-      column-gap: 0.5rem;
+      gap: var(--space-1);
+    }
+    .brand {
+      gap: 0.4rem;
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .bar {
+      gap: 0.6rem;
+    }
+    .brand {
+      margin-inline-end: 0;
+    }
+    /* Undo the browser's popover box so the same markup reads as an ordinary row. */
+    .menu {
+      display: flex;
+      position: static;
+      flex: 1;
+      align-items: center;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      overflow: visible;
+    }
+    nav {
+      margin-inline: auto;
     }
     ul {
-      /* Wrapping stays enabled: system font widths vary, so one row is not guaranteed to fit. */
-      justify-content: space-between;
-      gap: 0 0.5rem;
-      font-size: 0.875rem;
+      display: flex;
+      gap: 1.75rem;
     }
-  }
-
-  @media (min-width: 46rem) {
-    nav {
-      order: 0;
-      flex-basis: auto;
-      margin-left: auto;
+    .home,
+    .menu-button {
+      display: none;
     }
-    .download {
-      order: 1;
+    nav a {
+      position: relative;
+      display: inline-block;
+      padding-block: var(--space-2);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    nav a[aria-current='page']::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0.15rem;
+      height: 2px;
+      background: var(--accent);
+      view-transition-name: nav-indicator;
     }
   }
 

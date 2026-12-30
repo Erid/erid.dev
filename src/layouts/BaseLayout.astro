@@ -1,6 +1,9 @@
 ---
 import { ClientRouter } from 'astro:transitions'
+import { Font } from 'astro:assets'
+import '../styles/tokens.css'
 import '../styles/global.css'
+import '../styles/motion.css'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import { getPosts, getProfile, getProjects, getSkills } from '../lib/content/queries.ts'
@@ -64,7 +67,21 @@ const socialImageAlt = buildSocialImageAlt(profile, skills)
         const nextMeta = event.newDocument.querySelector('meta[name="color-scheme"]')
         if (current && nextMeta) nextMeta.setAttribute('content', current)
       })
+      // The homepage entrance plays once per session, and only when the visit starts there.
+      try {
+        if (location.pathname === '/' && !sessionStorage.getItem('entrance')) {
+          sessionStorage.setItem('entrance', 'played')
+          document.documentElement.dataset.entrance = ''
+          // Once it has played, a resize or rotation must not be able to restart any part of it.
+          setTimeout(() => delete document.documentElement.dataset.entrance, 3500)
+        }
+      } catch {
+        // Without storage it could replay on every visit, so it is skipped.
+      }
     </script>
+    <Font cssVariable="--font-display" preload={[{ weight: 300, style: 'normal' }]} />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

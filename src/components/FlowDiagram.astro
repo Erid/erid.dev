@@ -1,0 +1,180 @@
+---
+import type { Diagram } from '../lib/content/showcase-schemas.ts'
+
+interface Props {
+  diagram: Diagram
+}
+
+const { diagram } = Astro.props
+const { caption, lanes } = diagram
+---
+
+<!-- Real text in HTML rather than an image, so it stays legible at every size and to every reader. -->
+<figure class="diagram">
+  <figcaption>{caption}</figcaption>
+  <div class="lanes">
+    {lanes.map(({ label, stages }) => (
+      <div class="lane">
+        {label && <p class="lane-label">{label}</p>}
+        <ol role="list">
+          {stages.map(({ title, note, highlight }) => (
+            <li class:list={{ highlight }}>
+              <span class="title">{title}</span>
+              {note && <span class="stage-note">{note}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .diagram {
+    --wire: 1.15rem;
+    container-type: inline-size;
+    margin: 0;
+    padding: 0.9rem 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--bg-sunken);
+  }
+  figcaption,
+  .lane-label {
+    margin: 0;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  figcaption {
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .lane-label {
+    margin-bottom: 0.45rem;
+    color: var(--warm);
+  }
+  .lanes {
+    display: grid;
+    gap: 1rem 0.85rem;
+  }
+  ol {
+    display: grid;
+    gap: var(--wire);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    line-height: 1.35;
+  }
+  .title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .stage-note {
+    color: var(--ink-muted);
+    font-size: var(--step--2);
+  }
+  .highlight {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .highlight .title {
+    color: var(--accent-strong);
+  }
+
+  /* Wires: dashes drawn in the gap before each stage. They flow only while the row is hovered. */
+  li + li::before {
+    --dash: var(--line-strong);
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--wire) - 1px) auto auto 50%;
+    width: 1.5px;
+    height: var(--wire);
+    background: repeating-linear-gradient(to bottom, var(--dash) 0 4px, transparent 4px 9px);
+  }
+
+  @container (width < 40rem) {
+    .lanes:has(.lane + .lane) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /*
+   * Lanes run left to right once every stage has room for its note. A lone lane gets there sooner
+   * than two that share the width.
+   */
+  @container (width >= 40rem) {
+    ol {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: calc(1.6 * var(--wire));
+    }
+    li + li::before {
+      inset: 50% auto auto calc(-1.6 * var(--wire) - 1px);
+      width: calc(1.6 * var(--wire));
+      height: 1.5px;
+      background-image: repeating-linear-gradient(to right, var(--dash) 0 4px, transparent 4px 9px);
+    }
+  }
+  @container (width >= 17rem) {
+    .lane:only-child ol {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: var(--wire);
+    }
+    .lane:only-child li {
+      padding-inline: 0.5rem;
+    }
+    .lane:only-child li + li::before {
+      inset: 50% auto auto calc(-1 * var(--wire) - 1px);
+      width: var(--wire);
+      height: 1.5px;
+      background-image: repeating-linear-gradient(to right, var(--dash) 0 4px, transparent 4px 9px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.flow-trigger:is(:hover, :focus-within)) li + li::before,
+    .diagram:hover li + li::before {
+      --dash: var(--accent);
+      animation: flow-down 0.6s linear infinite;
+    }
+    .diagram:has(.lane:only-child):hover li + li::before {
+      animation-name: flow-right;
+    }
+    @container (width >= 40rem) {
+      :global(.flow-trigger:is(:hover, :focus-within)) li + li::before,
+      .diagram:hover li + li::before {
+        animation-name: flow-right;
+      }
+    }
+  }
+  @keyframes flow-down {
+    to {
+      background-position: 0 9px;
+    }
+  }
+  @keyframes flow-right {
+    to {
+      background-position: 9px 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    li + li::before {
+      background: CanvasText;
+    }
+  }
+</style>

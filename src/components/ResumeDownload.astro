@@ -5,22 +5,26 @@ import FileTextIcon from '@lucide/astro/icons/file-text'
 import { RESUME_DOCX_PATH, RESUME_PDF_PATH } from '../lib/site.ts'
 
 interface Props {
-  /** Compact label ("Résumé (PDF)") for the site header. */
+  /** Site-header size. Small screens keep only the PDF, labeled "Résumé". */
   compact?: boolean
+  /** `quiet` is an outlined button for places that already have a primary action. */
+  variant?: 'primary' | 'quiet'
   /** Aligns the format dropdown panel to the start or end edge of the control. */
   align?: 'start' | 'end'
 }
 
-const { compact = false, align = 'start' } = Astro.props
+const { compact = false, variant = 'primary', align = 'start' } = Astro.props
 ---
 
 <div
-  class:list={['resume-download', { compact, 'align-end': align === 'end' }]}
+  class:list={['resume-download', variant, { compact, 'align-end': align === 'end' }]}
   data-resume-download
 >
-  <a class="primary" href={RESUME_PDF_PATH} download>
-    <FileDownIcon size={18} aria-hidden="true" />
-    <span>{compact ? 'Résumé (PDF)' : 'Download résumé (PDF)'}</span>
+  <a class="main" href={RESUME_PDF_PATH} download>
+    <FileDownIcon size={compact ? 16 : 18} aria-hidden="true" />
+    <span>
+      Résumé <span class="format">(PDF)</span>
+    </span>
   </a>
   <details class="more">
     <summary aria-label="More résumé formats" title="More résumé formats">
@@ -80,33 +84,41 @@ const { compact = false, align = 'start' } = Astro.props
     align-items: stretch;
     min-height: 2.75rem;
     border: 1px solid var(--cta-bg);
-    border-radius: 999px;
-    background: var(--cta-bg);
-    color: #fff;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow 0.15s ease;
-  }
-  .resume-download.compact {
-    min-height: 2.5rem;
-  }
-  .resume-download:hover {
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-control);
+    background: var(--button-bg);
+    color: var(--button-fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
   .primary {
+    --button-bg: var(--cta-bg);
+    --button-bg-hover: var(--cta-bg-strong);
+    --button-fg: var(--cta-fg);
+  }
+  .quiet {
+    --button-bg: var(--surface);
+    --button-bg-hover: var(--bg-sunken);
+    --button-fg: var(--ink);
+    border-color: var(--line-strong);
+    font-weight: 500;
+  }
+  .compact {
+    font-size: 0.875rem;
+  }
+  .main {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     padding: 0.5rem 0.9rem 0.5rem 1.1rem;
-    border-radius: 999px 0 0 999px;
-    color: #fff;
-    font: inherit;
-    font-weight: 600;
+    border-radius: calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px);
+    color: inherit;
     text-decoration: none;
     transition: background-color 0.15s ease;
   }
-  .primary:hover {
-    color: #fff;
-    background: var(--cta-bg-strong);
+  .main:hover {
+    color: inherit;
+    background: var(--button-bg-hover);
   }
   .more {
     display: flex;
@@ -117,9 +129,8 @@ const { compact = false, align = 'start' } = Astro.props
     align-items: center;
     justify-content: center;
     padding-inline: 0.65rem 0.75rem;
-    border-left: 1px solid rgb(255 255 255 / 26%);
-    border-radius: 0 999px 999px 0;
-    color: #fff;
+    border-left: 1px solid color-mix(in srgb, currentcolor 28%, transparent);
+    border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -130,7 +141,7 @@ const { compact = false, align = 'start' } = Astro.props
   }
   summary:hover,
   details[open] > summary {
-    background: var(--cta-bg-strong);
+    background: var(--button-bg-hover);
   }
   .chevron {
     transition: transform 0.15s ease;
@@ -150,9 +161,10 @@ const { compact = false, align = 'start' } = Astro.props
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow);
     display: grid;
     gap: var(--space-1);
+    white-space: normal;
   }
   .align-end .panel {
     inset-inline-start: auto;
@@ -187,9 +199,37 @@ const { compact = false, align = 'start' } = Astro.props
     font-weight: 600;
   }
   .option-note {
-    font-size: 0.78rem;
+    font-size: var(--step--2);
     color: var(--ink-muted);
     font-weight: 400;
+  }
+
+  @media (max-width: 55.99rem) {
+    .compact .more {
+      display: none;
+    }
+    .compact .main {
+      padding-inline: 0.85rem;
+      border-radius: calc(var(--radius-control) - 1px);
+    }
+    /* Visually hidden, so the accessible name still says which format downloads. */
+    .compact .format {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (min-width: 56rem) {
+    .compact {
+      min-height: 2.5rem;
+    }
+  }
+  @media (max-width: 23.5rem) {
+    .compact .main > :global(svg) {
+      display: none;
+    }
   }
 
   @media print {

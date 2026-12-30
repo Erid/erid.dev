@@ -1,27 +1,18 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
 import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
 import { chromium, type Browser } from 'playwright'
 import { OG_IMAGE_PATH, RESUME_DOCX_PATH, RESUME_PDF_PATH } from '../../src/lib/site.ts'
+import { startPreview } from './preview.ts'
 
 const PORT = 4399
-const ASTRO_CLI = join(import.meta.dirname, '../../node_modules/astro/bin/astro.mjs')
 const origin = `http://127.0.0.1:${PORT}`
 
 let preview: ChildProcess
 let browser: Browser
 
 before(async () => {
-  // Exercises the production output: `astro preview` serves dist/ and never includes the editor.
-  // Must stay a direct child so `after` can stop it: a `pnpm exec` wrapper would not pass the signal
-  // on, and without `--ignore-lock` Astro detaches the server when it detects a coding agent.
-  preview = spawn(
-    process.execPath,
-    [ASTRO_CLI, 'preview', '--port', String(PORT), '--ignore-lock'],
-    { stdio: 'ignore' },
-  )
-  await waitForServer()
+  preview = await startPreview(PORT)
   browser = await chromium.launch()
 })
 
@@ -275,15 +266,3 @@ describe('production site', () => {
     await page.close()
   })
 })
-
-async function waitForServer(): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    try {
-      if ((await fetch(origin)).ok) return
-    } catch {
-      // Server is still starting.
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200))
-  }
-  throw new Error('Preview server did not start')
-}

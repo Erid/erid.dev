@@ -1,0 +1,99 @@
+---
+// "me (the human)" with an arrow to the portrait. Drawn as strokes so it needs no handwriting font.
+interface Glyph {
+  d: string
+  width: number
+}
+
+const GLYPHS: Record<string, Glyph> = {
+  m: {
+    d: 'M.4 11C.7 14 .4 17 .4 20M.5 14.5C2 10.8 5.2 10 5.4 13.2L5.4 20M5.5 14.3C7.2 10.6 10.4 10.2 10.6 13.6C10.8 16.4 10.4 19.8 12.6 19.5',
+    width: 14.4,
+  },
+  e: {
+    d: 'M.6 15.4C4 15.4 6.4 14 5.9 12C5.4 10 2 10.4.9 13.6C-.2 17.2 1.6 20 4 19.8C5.7 19.7 6.8 18.8 7.6 17.6',
+    width: 9,
+  },
+  t: {
+    d: 'M3.8 4C3.2 9 2.8 14 3.2 17.4C3.5 19.8 5.2 20.3 7 19M.2 10.4L7.4 9.5',
+    width: 8.4,
+  },
+  h: {
+    d: 'M1 2.4C.5 8 .3 14 .3 20M.4 15C2 11 5.6 10 6 13.2C6.3 15.6 5.8 19.8 8 19.6',
+    width: 9.4,
+  },
+  u: {
+    d: 'M.5 10.8C0 14.6-.2 19.8 3 19.8C5.6 19.8 7 16 7.3 10.8C7 14.6 7 19.7 9 19.5',
+    width: 10.4,
+  },
+  a: {
+    d: 'M7 11.9C5 9.5 1 10.8.5 15C.2 18 1.5 20 3.5 19.7C5.8 19.3 7 15 7.2 11.2C6.9 15 7 19.7 9.2 19.4',
+    width: 10.4,
+  },
+  n: {
+    d: 'M.5 10.8C.7 14 .4 17 .4 20M.5 14.6C2.2 10.8 6 10 6.4 13.3C6.6 15.7 6.2 19.8 8.4 19.5',
+    width: 9.4,
+  },
+  '(': { d: 'M4.6 1.6C.4 7 .2 17 3.8 24', width: 6 },
+  ')': { d: 'M.4 1.4C4.8 6.6 5 17 1 24.4', width: 6 },
+  ' ': { d: '', width: 6.5 },
+}
+
+const SCALE = 0.86
+
+const me = layOut('me', 0)
+const human = layOut('(the human)', me.end + 6.5)
+const arrowX = human.end + 5
+
+function layOut(text: string, start: number) {
+  let x = start
+  const strokes = [...text].map((character) => {
+    const glyph = GLYPHS[character] ?? { d: '', width: 0 }
+    const stroke = { d: glyph.d, x }
+    x += glyph.width
+    return stroke
+  })
+  return { strokes, end: x }
+}
+---
+
+<svg
+  class="note"
+  viewBox={`-2 -2 ${arrowX + 34} 36`}
+  width={Math.round((arrowX + 34) * SCALE)}
+  height={36 * SCALE}
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  data-enter="note"
+>
+  <g class="warm">
+    {me.strokes.map(({ d, x }) => (
+      <path d={d} transform={`translate(${x.toFixed(1)})`} />
+    ))}
+  </g>
+  <g class="muted-ink">
+    {human.strokes.map(({ d, x }) => d && <path d={d} transform={`translate(${x.toFixed(1)})`} />)}
+  </g>
+  <path
+    class="warm"
+    d="M0 9C10 4.5 20 9 24 25M18 20.5L24.2 26.2L27.8 18.6"
+    transform={`translate(${arrowX.toFixed(1)})`}
+  ></path>
+</svg>
+
+<style>
+  .note {
+    display: block;
+    stroke-width: 1.5;
+    transform: rotate(-4deg);
+    transform-origin: left bottom;
+  }
+  .warm {
+    stroke: var(--warm);
+  }
+  .muted-ink {
+    stroke: var(--ink-muted);
+  }
+</style>

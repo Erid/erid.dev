@@ -1,0 +1,280 @@
+---
+import ArrowUpRightIcon from '@lucide/astro/icons/arrow-up-right'
+import CalendarClockIcon from '@lucide/astro/icons/calendar-clock'
+import { parseEmphasis } from '../../lib/content/prose.ts'
+import type { Entry, Experience, Profile } from '../../lib/content/schemas.ts'
+import ContactEmail from '../ContactEmail.astro'
+import CoreSkills from '../CoreSkills.astro'
+import GithubIcon from '../GithubIcon.astro'
+import PortraitCard from '../PortraitCard.astro'
+import ResumeDownload from '../ResumeDownload.astro'
+import CareerStrip from './CareerStrip.astro'
+import ProofStrip from './ProofStrip.astro'
+
+interface Props {
+  profile: Profile
+  roles: Entry<Experience>[]
+}
+
+const { profile, roles } = Astro.props
+const { lines, summary, proof } = profile.hero
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="dots" aria-hidden="true"></div>
+  <div class="container inner">
+    <div class="role-line">
+      <p class="role">{profile.headline}</p>
+      {profile.availability && (
+        <p class="status">
+          <span class="status-dot" data-enter="breath" />
+          {profile.availability}
+        </p>
+      )}
+      <span class="rule" data-enter="rule"></span>
+    </div>
+
+    <div class="split">
+      <div class="pitch">
+        <h1 id="hero-heading">
+          {lines.map((line, index) => (
+            <span class="line">
+              <span
+                class="line-inner"
+                data-enter="headline"
+                style={`--enter-delay: ${40 + index * 70}ms`}
+              >
+                {parseEmphasis(line).map(({ text, emphasis }) =>
+                  emphasis ? <em data-enter="sweep">{text}</em> : text,
+                )}
+              </span>
+            </span>
+          ))}
+        </h1>
+        <p class="summary" data-enter style="--enter-delay: 140ms">
+          {summary}
+        </p>
+        <div class="actions" data-enter style="--enter-delay: 200ms">
+          {profile.schedulingUrl && (
+            <a
+              class="button button-primary"
+              href={profile.schedulingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <CalendarClockIcon size={18} aria-hidden="true" />
+              Schedule a 1:1<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
+          <ResumeDownload variant="quiet" />
+          <ul class="quiet-links" role="list">
+            {profile.links.map(({ label, url }) => (
+              <li>
+                <a class="link" href={url} rel="me noopener">
+                  {label === 'GitHub' && <GithubIcon size={16} aria-hidden="true" />}
+                  {label}
+                  {label !== 'GitHub' && <ArrowUpRightIcon size={14} aria-hidden="true" />}
+                </a>
+              </li>
+            ))}
+            <li>
+              <ContactEmail variant="quiet" />
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="portrait">
+        <PortraitCard profile={profile} />
+      </div>
+
+      <div class="stack" data-enter style="--enter-delay: 260ms">
+        <h2 class="eyebrow" id="stack-heading">
+          Core stack — select a skill for details
+        </h2>
+        <CoreSkills idPrefix="home-skill" labelledBy="stack-heading" />
+      </div>
+    </div>
+
+    <div class="strip" data-enter style="--enter-delay: 320ms">
+      <CareerStrip roles={roles} />
+    </div>
+    {proof.length > 0 && (
+      <div class="strip" data-enter style="--enter-delay: 380ms">
+        <ProofStrip proof={proof} />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(40rem 26rem at 80% 24%, var(--wash-warm), transparent 68%),
+      radial-gradient(35rem 24rem at 14% 12%, var(--wash-cool), transparent 66%),
+      linear-gradient(180deg, var(--surface) 0%, transparent 100%);
+  }
+  .dots {
+    position: absolute;
+    inset: 0;
+    opacity: 0.32;
+    background: radial-gradient(var(--line) 1.1px, transparent 1.1px) 0 0 / 22px 22px;
+    mask-image: radial-gradient(ellipse 68% 65% at 75% 25%, #000 15%, transparent 72%);
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+    padding-block: var(--space-5) var(--space-5);
+  }
+
+  .role-line {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-bottom: 0.85rem;
+  }
+  .rule {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line);
+  }
+  .role,
+  .status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+  .role {
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .status-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .split {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+  .pitch {
+    container-type: inline-size;
+  }
+  /* Scales with its column, so each written line fits on phones and beside the portrait. */
+  h1 {
+    margin-bottom: var(--space-4);
+    font-size: clamp(1.7rem, 9.2cqi, 3.4rem);
+    text-wrap: wrap;
+  }
+  .line {
+    display: block;
+    /* Clips the entrance; the padding keeps descenders and the underline inside the mask. */
+    overflow: hidden;
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
+  }
+  .line-inner {
+    display: block;
+  }
+  em {
+    color: var(--accent);
+    background: linear-gradient(
+        color-mix(in srgb, currentcolor 45%, transparent),
+        color-mix(in srgb, currentcolor 45%, transparent)
+      )
+      0 calc(100% - 0.06em) / 100% 2px no-repeat;
+  }
+  .summary {
+    max-width: 40rem;
+    margin-bottom: var(--space-5);
+    color: var(--ink-muted);
+    line-height: 1.62;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .quiet-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) 1.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  .quiet-links :global(.link) {
+    color: var(--ink);
+  }
+  .stack .eyebrow {
+    margin-bottom: 0.6rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .strip {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 56rem) {
+    .inner {
+      padding-block: 2.75rem 2.25rem;
+    }
+    .split {
+      grid-template-columns: minmax(0, 1fr) 262px;
+      gap: 1.85rem 3.5rem;
+      margin-top: 1.85rem;
+    }
+    h1 {
+      font-size: clamp(2.35rem, 8.6cqi, 3.4rem);
+      line-height: 1.07;
+      margin-bottom: 1.25rem;
+    }
+    .portrait {
+      grid-area: 1 / 2 / span 2;
+      margin-top: 0.85rem;
+    }
+    .quiet-links {
+      padding-inline-start: var(--space-2);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hero {
+      background: none;
+    }
+    .dots {
+      display: none;
+    }
+    em {
+      background: none;
+      text-decoration: underline;
+    }
+    .status-dot {
+      background: CanvasText;
+    }
+  }
+</style>

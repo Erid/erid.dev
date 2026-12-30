@@ -89,7 +89,7 @@ const titleId = `${id}-title`
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow);
   }
   .video-dialog::backdrop {
     background: rgb(15 19 28 / 70%);
@@ -117,8 +117,8 @@ const titleId = `${id}-title`
     flex-shrink: 0;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
     background: var(--bg-sunken);
     color: var(--ink-muted);
     cursor: pointer;

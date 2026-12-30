@@ -1,0 +1,143 @@
+/* Page transitions, the one-time homepage entrance, and the reduced-motion reset. */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(main-content) {
+  animation: 120ms ease-out both page-fade-out;
+}
+
+::view-transition-new(main-content) {
+  animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both page-fade-in;
+}
+
+::view-transition-group(nav-indicator) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * The entrance. BaseLayout's head script sets data-entrance on the first homepage load of a session,
+ * and Astro's router removes it on navigation, so it cannot replay. Elements opt in with data-enter;
+ * --enter-delay staggers siblings. Text moves but never starts transparent, so nothing waits to be
+ * readable. Everything settles by about 820ms.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-entrance] {
+    --enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    & [data-enter] {
+      animation: enter-rise 420ms var(--enter-ease) var(--enter-delay, 0ms) both;
+    }
+    & [data-enter='rule'] {
+      transform-origin: left;
+      animation: enter-draw 500ms var(--enter-ease) both;
+    }
+    & [data-enter='headline'] {
+      animation: enter-mask 480ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0ms) both;
+    }
+    & [data-enter='sweep'] {
+      animation: enter-sweep 360ms var(--enter-ease) 440ms both;
+    }
+    & [data-enter='unveil'] {
+      animation: enter-unveil 620ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+    }
+    & [data-enter='settle'] {
+      animation: enter-settle 720ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+    }
+    & [data-enter='stroke'] {
+      stroke-dasharray: 1;
+      animation: enter-stroke 620ms var(--enter-ease) both;
+    }
+    & [data-enter='note'] {
+      animation: enter-note 300ms var(--enter-ease) 520ms both;
+    }
+    /* The one motion past 820ms: a single slow breath, then the dot stays still. */
+    & [data-enter='breath'] {
+      animation: enter-breath 2.4s ease-in-out 820ms 1;
+    }
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+@keyframes enter-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes enter-mask {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes enter-sweep {
+  from {
+    background-size: 0 2px;
+  }
+}
+@keyframes enter-unveil {
+  from {
+    clip-path: inset(0 0 100% 0 round var(--radius));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius));
+  }
+}
+@keyframes enter-settle {
+  from {
+    transform: scale(1.05);
+  }
+}
+@keyframes enter-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes enter-note {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes enter-breath {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

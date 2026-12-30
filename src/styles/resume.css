@@ -14,7 +14,7 @@
   border: 1px solid var(--line);
   border-top: 4px solid var(--accent);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow);
   padding: clamp(1.5rem, 4vw, 3rem);
 }
 
@@ -56,7 +56,6 @@
   width: clamp(4.75rem, 9.5vw, 5.75rem);
   border-width: 2px;
   border-color: var(--line);
-  box-shadow: var(--shadow-sm);
 }
 
 .resume-sheet .identity-text {
