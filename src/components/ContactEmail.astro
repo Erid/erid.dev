@@ -21,7 +21,7 @@ const Wrapper = variant === 'menu' ? 'details' : 'div'
 ---
 
 {encoded && variant === 'inline' && (
-  <contact-email class="inline" data-encoded={encoded}>
+  <contact-email data-variant="inline" data-encoded={encoded}>
     <a class="inline-link" data-link href="#contact">
       <MailIcon size={15} aria-hidden="true" />
       <span data-text>Email</span>
@@ -29,7 +29,7 @@ const Wrapper = variant === 'menu' ? 'details' : 'div'
   </contact-email>
 )}
 {encoded && variant !== 'inline' && (
-  <contact-email class={variant} data-encoded={encoded}>
+  <contact-email data-variant={variant} data-encoded={encoded}>
     <Wrapper data-dropdown={variant === 'menu' ? '' : undefined}>
       {variant === 'menu' && (
         <summary class="link">
@@ -113,7 +113,8 @@ const Wrapper = variant === 'menu' ? 'details' : 'div'
 </script>
 
 <style>
-  contact-email.inline {
+  /* Variants are attributes, not classes: `button` is also a global class with its own border. */
+  contact-email[data-variant='inline'] {
     display: inline-flex;
     align-items: center;
   }
@@ -181,15 +182,15 @@ const Wrapper = variant === 'menu' ? 'details' : 'div'
     color: var(--accent-strong);
   }
 
-  .menu summary {
+  [data-variant='menu'] summary {
     cursor: pointer;
     list-style: none;
   }
-  .menu summary::-webkit-details-marker {
+  [data-variant='menu'] summary::-webkit-details-marker {
     display: none;
   }
   /* On small screens the panel aligns with the start of the row, set by the parent. */
-  .menu .pill {
+  [data-variant='menu'] .pill {
     position: absolute;
     top: calc(100% + var(--space-2));
     inset-inline-start: 0;
@@ -199,7 +200,7 @@ const Wrapper = variant === 'menu' ? 'details' : 'div'
     box-shadow: var(--shadow);
   }
   @media (min-width: 56rem) {
-    contact-email.menu {
+    contact-email[data-variant='menu'] {
       position: relative;
       display: block;
     }

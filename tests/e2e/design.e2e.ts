@@ -180,6 +180,19 @@ describe('homepage', () => {
     }
   })
 
+  it('keeps the closing contact controls the same height', async () => {
+    const page = await browser.newPage({ viewport: DESKTOP })
+    await page.goto(origin)
+    // Covers the email control only where CONTACT_EMAIL is configured.
+    const heights = await page
+      .locator('#contact')
+      .locator('.button:visible, contact-email:visible')
+      .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().height))
+    assert.ok(heights.length > 0)
+    assert.ok(Math.max(...heights) - Math.min(...heights) <= 1, heights.join(', '))
+    await page.close()
+  })
+
   it('leaves no dead contact control when scripts are off', async () => {
     const page = await browser.newPage({ javaScriptEnabled: false, viewport: PHONE })
     await page.goto(origin)
