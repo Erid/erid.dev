@@ -29,6 +29,9 @@ flowchart TD
 - **Fonts.** Latin files come from the pinned `@fontsource` packages through Astro's local font
   provider, so neither builds nor visitors contact a font service. Astro's npm provider could not read
   these packages. `verify:build` rejects external styles and fonts and enforces a size budget.
+- **Inlined styles.** Each page carries its own CSS (about 10 KB compressed). Shared component chunks
+  split it into several render-blocking requests, and inlining them painted the homepage about 40%
+  sooner on a throttled phone profile.
 - **Résumé print lock.** The PDF prints from `/resume/`, so `resume-print.css` pins its own colors,
   fonts, and heading styles. Screen-only styling lives in `resume-screen.css`. Nothing inside the
   sheet may be positioned, because that changes the order in which ATS parsers read the text.
