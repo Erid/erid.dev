@@ -1,0 +1,102 @@
+---
+import CalendarClockIcon from '@lucide/astro/icons/calendar-clock'
+import type { Profile } from '../lib/content/schemas.ts'
+import { RESUME_PDF_PATH } from '../lib/site.ts'
+import ContactEmail from './ContactEmail.astro'
+import ResumeDownload from './ResumeDownload.astro'
+import WhatsAppContact from './WhatsAppContact.astro'
+
+interface Props {
+  profile: Profile
+}
+
+const { profile } = Astro.props
+const linkedIn = profile.links.find(({ label }) => label === 'LinkedIn')
+const hasEmail = Boolean(import.meta.env.CONTACT_EMAIL)
+const hasWhatsApp = Boolean(import.meta.env.CONTACT_WHATSAPP)
+---
+
+<!-- Goes last on a page: it shares its background with the footer and joins it (SiteFooter.astro). -->
+<section class="contact-band" id="contact" aria-labelledby="contact-heading">
+  <div class="container inner">
+    <div>
+      <h2 id="contact-heading">Let’s talk about your next system or team.</h2>
+      {profile.targetRoles && <p class="roles">{profile.targetRoles}</p>}
+    </div>
+    <ul class="actions" role="list">
+      {profile.schedulingUrl && (
+        <li>
+          <a
+            class="button button-primary"
+            href={profile.schedulingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <CalendarClockIcon size={18} aria-hidden="true" />
+            Schedule a 1:1<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </li>
+      )}
+      {hasEmail && (
+        <li>
+          <ContactEmail />
+        </li>
+      )}
+      {hasWhatsApp && (
+        <li>
+          <WhatsAppContact />
+        </li>
+      )}
+      <li>
+        <ResumeDownload variant="quiet" />
+      </li>
+    </ul>
+    {/* Email and WhatsApp are decoded in the browser, so without JavaScript BaseLayout hides both.
+        The PDF is the one place that already carries the address. */}
+    {hasEmail && (
+      <noscript>
+        <p class="fallback">
+          Email me using the address in my <a href={RESUME_PDF_PATH}>résumé (PDF)</a>
+          {linkedIn && (
+            <>
+              , or message me on <a href={linkedIn.url}>LinkedIn</a>
+            </>
+          )}
+          .
+        </p>
+      </noscript>
+    )}
+  </div>
+</section>
+
+<style>
+  .contact-band {
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--line);
+    background: var(--bg-sunken);
+  }
+  .inner {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6) 2rem;
+  }
+  h2 {
+    margin-bottom: 0.35rem;
+  }
+  .roles {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fallback {
+    margin: 0;
+  }
+</style>

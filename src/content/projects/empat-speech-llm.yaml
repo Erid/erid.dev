@@ -9,9 +9,9 @@ brief:
     Two hard problems: illustrated stories whose characters stay consistent from page to page, and
     clinical reports therapists can verify.
   contribution: >-
-    I built both pipelines. Bedrock generates structured story context, then Gemini illustrates it
-    through a swappable provider layer. Reports pair metrics calculated in code with a strict output
-    schema and session citations.
+    I built both pipelines. Bedrock structures each story, then Gemini illustrates it through a
+    swappable provider layer. Reports pair metrics calculated in code with a strict schema and
+    session citations.
   outcome: >-
     Stories stream in as they’re generated, and therapists review a drafted report in minutes instead
     of writing one for hours.

@@ -7,60 +7,76 @@ import type { Experience } from '../lib/content/schemas.ts'
 interface Props {
   id: string
   role: Experience
-  /** Compact entries omit the technology labels (used for the homepage overview). */
+  /** Homepage entries show only the first contribution and leave out the technology labels. */
   compact?: boolean
 }
 
 const { id, role, compact = false } = Astro.props
 
 const [projects, posts] = await Promise.all([getProjects(), getPosts()])
-const relatedCaseStudies = projects.filter(
-  ({ data }) => data.relatedExperience === id && data.caseStudy.published,
-)
-const relatedPosts = posts.filter(({ data }) => data.relatedExperience === id)
-const detailHref = role.caseStudy.published ? `/experience/${id}/` : undefined
+const contributions = role.contributions.slice(0, compact ? 1 : undefined)
 const meta = [role.location, role.employmentType].filter(Boolean).join(' · ')
+const stories = [
+  ...(role.caseStudy.published
+    ? [
+        {
+          kind: 'Case study',
+          title: `${role.title} at ${role.employer}`,
+          href: `/experience/${id}/`,
+        },
+      ]
+    : []),
+  ...projects
+    .filter(({ data }) => data.relatedExperience === id && data.caseStudy.published)
+    .map((entry) => ({
+      kind: 'Case study',
+      title: entry.data.title,
+      href: `/projects/${entry.id}/`,
+    })),
+  ...posts
+    .filter(({ data }) => data.relatedExperience === id)
+    .map((entry) => ({ kind: 'Article', title: entry.data.title, href: `/writing/${entry.id}/` })),
+]
 ---
 
 <article id={`role-${id}`} class="role">
   <div class="when">
     <p class="range">{formatRange(role.start, role.end)}</p>
-    {meta && <p class="muted meta">{meta}</p>}
+    {meta && <p class="meta">{meta}</p>}
   </div>
   <div class="what">
-    <h3>{role.title}</h3>
-    <p class="employer">{role.employer}</p>
-    <p class="description">{role.contributions.slice(0, compact ? 1 : undefined).join(' ')}</p>
+    <h3>
+      {role.title} <span class="employer">{role.employer}</span>
+    </h3>
+    {contributions.length > 1 ? (
+      <ul class="contributions">
+        {contributions.map((contribution) => (
+          <li>{contribution}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="description">{contributions[0]}</p>
+    )}
     {!compact && role.technologies.length > 0 && (
-      <ul class="chips" aria-label="Technologies">
-        {role.technologies.map((tech) => (
-          <li class="chip chip-quiet">{tech}</li>
+      <ul class="technologies" aria-label="Technologies" role="list">
+        {role.technologies.map((technology) => (
+          <li>{technology}</li>
         ))}
       </ul>
     )}
-    {(detailHref || relatedCaseStudies.length > 0 || relatedPosts.length > 0) && (
-      <ul class="stories" aria-label={`Related case studies and writing for ${role.employer}`}>
-        {detailHref && (
+    {stories.length > 0 && (
+      <ul
+        class="stories"
+        aria-label={`Related case studies and writing for ${role.employer}`}
+        role="list"
+      >
+        {stories.map(({ kind, title, href }) => (
           <li>
-            <a href={detailHref}>
-              Read the case study <ArrowRightIcon size={16} aria-hidden="true" />
-              <span class="visually-hidden">
-                for {role.title} at {role.employer}
+            <a class="link" href={href}>
+              <span>
+                <span class="kind">{kind}:</span> {title}
               </span>
-            </a>
-          </li>
-        )}
-        {relatedCaseStudies.map((study) => (
-          <li>
-            <a href={`/projects/${study.id}/`}>
-              Case study: {study.data.title} <ArrowRightIcon size={16} aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-        {relatedPosts.map((post) => (
-          <li>
-            <a href={`/writing/${post.id}/`}>
-              Article: {post.data.title} <ArrowRightIcon size={16} aria-hidden="true" />
+              <ArrowRightIcon size={14} aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -72,48 +88,97 @@ const meta = [role.location, role.employmentType].filter(Boolean).join(' · ')
 <style>
   .role {
     display: grid;
-    gap: var(--space-2) var(--space-5);
+    gap: 0.6rem var(--space-5);
     padding-block: var(--space-5);
     border-top: 1px solid var(--line);
   }
-  .range {
-    margin: 0;
-    font-weight: 600;
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    align-items: baseline;
   }
+  .range,
   .meta {
     margin: 0;
     font-size: var(--step--1);
   }
+  .range {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta {
+    color: var(--ink-muted);
+  }
   h3 {
-    margin-bottom: 0.15rem;
+    margin-bottom: var(--space-2);
+    font-size: clamp(1.25rem, 1.18rem + 0.3vw, 1.4rem);
+    text-wrap: wrap;
   }
   .employer {
-    margin: 0 0 var(--space-3);
     color: var(--ink-muted);
-    font-size: var(--step-0);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
     font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
   }
-  .description {
-    margin: 0 0 var(--space-3);
+  .employer::before {
+    content: '· ' / '';
   }
-
-  .stories {
+  .description,
+  .contributions {
+    max-width: 44rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .contributions {
+    display: grid;
+    gap: 0.45rem;
+    padding-inline-start: 1.1rem;
+  }
+  .contributions li::marker {
+    color: var(--line-strong);
+  }
+  .technologies {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    list-style: none;
+    flex-wrap: wrap;
     margin: var(--space-3) 0 0;
     padding: 0;
-    font-weight: 600;
+    list-style: none;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.8;
   }
-  .stories a {
-    display: inline-flex;
-    align-items: center;
+  .technologies li:not(:last-child)::after {
+    content: '\00a0·\00a0' / '';
+  }
+  .stories {
+    display: grid;
+    justify-items: start;
     gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
   }
-  @media (min-width: 46rem) {
+  .kind {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+  }
+
+  @media (min-width: 56rem) {
     .role {
-      grid-template-columns: 11rem 1fr;
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+    }
+    .when {
+      flex-direction: column;
+      gap: 0.15rem;
+      /* Lines the dates up with the first line of the larger serif title. */
+      padding-top: 0.25rem;
     }
   }
 </style>
