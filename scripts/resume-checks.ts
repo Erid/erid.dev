@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { inflateSync } from 'node:zlib'
 import type { Page } from 'playwright'
 import type { Profile } from '../src/lib/content/schemas.ts'
 import { displayUrl, type ResumeModel } from '../src/lib/resume/model.ts'
@@ -103,7 +104,29 @@ export function verifyPdfArtifact(
     }
   }
 
+  if (mapsTextToLigatures(bytes)) {
+    throw new Error(`${pdfPath} stores joined letters such as "ffi" as one character`)
+  }
+
   return pageCount
+}
+
+/**
+ * Looks in the PDF's character maps, which decide what copying, searching, and ATS parsers read, for
+ * the single-character ligatures U+FB00 to U+FB06.
+ */
+function mapsTextToLigatures(bytes: Buffer): boolean {
+  const raw = bytes.toString('latin1')
+  for (const match of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+    let content: string
+    try {
+      content = inflateSync(Buffer.from(match[1] ?? '', 'latin1')).toString('latin1')
+    } catch {
+      continue // Images and other streams that are not deflated text.
+    }
+    if (content.includes('begincmap') && /<FB0[0-6]>/i.test(content)) return true
+  }
+  return false
 }
 
 export function verifyDocxArtifact(docxPath: string): void {

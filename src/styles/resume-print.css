@@ -41,6 +41,8 @@
       'Helvetica Neue',
       Arial,
       sans-serif;
+    /* Some fonts, such as the one on CI, store "ffi" as one character, so ATS searches miss words. */
+    font-variant-ligatures: no-common-ligatures;
     font-size: 10pt;
     line-height: 1.42;
   }
