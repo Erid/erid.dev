@@ -1,4 +1,6 @@
 ---
+import { MONOGRAM } from '../lib/monogram.ts'
+
 interface Props {
   size?: number
 }
@@ -20,7 +22,7 @@ const { size = 27 } = Astro.props
     data-enter="stroke"
   ></rect>
   <path
-    d="M17.5 11H9.5V25H17.5M9.5 18H16"
+    d={MONOGRAM.e}
     pathLength="1"
     stroke="var(--ink)"
     stroke-width="1.7"
@@ -28,7 +30,7 @@ const { size = 27 } = Astro.props
     data-enter="stroke"
   ></path>
   <path
-    d="M20.5 11V25H25.2C27.2 25 28.5 23.4 28.5 21.3C28.5 19.3 27.3 18 25.5 17.7H20.5M20.5 11H25C26.7 11 27.8 12.1 27.8 14C27.8 15.8 26.7 17.3 25 17.7"
+    d={MONOGRAM.b}
     pathLength="1"
     stroke="var(--accent)"
     stroke-width="1.7"

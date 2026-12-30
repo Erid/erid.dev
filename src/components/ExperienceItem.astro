@@ -49,7 +49,8 @@ const stories = [
   </div>
   <div class="what">
     <Heading class="title">
-      {role.title} <span class="employer">{role.employer}</span>
+      {`${role.title} `}
+      <span class="employer">{role.employer}</span>
     </Heading>
     {contributions.length > 1 ? (
       <ul class="contributions">
