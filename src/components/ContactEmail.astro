@@ -7,60 +7,67 @@ import { encodeContact } from '../lib/contact.ts'
 interface Props {
   /**
    * 'button' shows the address with a copy action, 'inline' is a text link showing the address, and
-   * 'quiet' is a standalone link that keeps the label "Email".
+   * 'menu' is a quiet "Email" link that opens a panel with the address and the copy action. A bare
+   * mailto: link seems broken to anyone without a mail app, so the address is always one click away.
    */
-  variant?: 'button' | 'inline' | 'quiet'
+  variant?: 'button' | 'inline' | 'menu'
 }
 
 const { variant = 'button' } = Astro.props
 
 // Renders nothing when CONTACT_EMAIL is not configured, so a build never ships a dead control.
 const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
+const Wrapper = variant === 'menu' ? 'details' : 'div'
 ---
 
-{encoded && variant === 'quiet' && (
-  <contact-email data-encoded={encoded}>
-    <a class="link" data-link href="#contact">
-      <MailIcon size={16} aria-hidden="true" /> Email
+{encoded && variant === 'inline' && (
+  <contact-email class="inline" data-encoded={encoded}>
+    <a class="inline-link" data-link href="#contact">
+      <MailIcon size={15} aria-hidden="true" />
+      <span data-text>Email</span>
     </a>
   </contact-email>
 )}
-{encoded &&
-  variant !== 'quiet' &&
-  (variant === 'inline' ? (
-    <contact-email class="inline" data-encoded={encoded}>
-      <a class="inline-link" data-link href="#contact">
-        <MailIcon size={15} aria-hidden="true" />
-        <span data-text>Email</span>
-      </a>
-    </contact-email>
-  ) : (
-    <contact-email class="pill" data-encoded={encoded}>
-      <a class="pill-link" data-link href="#contact">
-        <MailIcon size={18} aria-hidden="true" />
-        <span data-text>Email</span>
-      </a>
-      <button
-        type="button"
-        class="pill-copy"
-        data-copy
-        aria-label="Copy email address"
-        title="Copy email address"
-      >
-        <span class="icon-wrap" data-icon-copy>
-          <CopyIcon size={15} aria-hidden="true" />
-        </span>
-        <span class="icon-wrap" data-icon-check hidden>
-          <CheckIcon size={15} aria-hidden="true" />
-        </span>
-        <span class="copied-label" data-status hidden>
-          Copied
-        </span>
-      </button>
-    </contact-email>
-  ))}
+{encoded && variant !== 'inline' && (
+  <contact-email class={variant} data-encoded={encoded}>
+    <Wrapper data-dropdown={variant === 'menu' ? '' : undefined}>
+      {variant === 'menu' && (
+        <summary class="link">
+          <MailIcon size={16} aria-hidden="true" /> Email
+        </summary>
+      )}
+      <div class="pill">
+        <a class="pill-link" data-link href="#contact">
+          <MailIcon size={18} aria-hidden="true" />
+          <span data-text>Email</span>
+        </a>
+        <button
+          type="button"
+          class="pill-copy"
+          data-copy
+          aria-label="Copy email address"
+          title="Copy email address"
+        >
+          <span class="icon-wrap" data-icon-copy>
+            <CopyIcon size={15} aria-hidden="true" />
+          </span>
+          <span class="icon-wrap" data-icon-check hidden>
+            <CheckIcon size={15} aria-hidden="true" />
+          </span>
+          <span class="copied-label" data-status hidden>
+            Copied
+          </span>
+        </button>
+      </div>
+    </Wrapper>
+  </contact-email>
+)}
 
 <script>
+  import { enableDropdowns } from '../lib/dropdowns.ts'
+
+  enableDropdowns()
+
   // The address is decoded in the browser from the reversed base64 attribute, so raw HTML
   // scrapers never see a plain-text email address or mailto: href in the static output.
   class ContactEmail extends HTMLElement {
@@ -122,7 +129,7 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
     color: var(--accent-strong);
   }
 
-  contact-email.pill {
+  .pill {
     display: inline-flex;
     align-items: stretch;
     min-height: 2.75rem;
@@ -172,6 +179,30 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
   }
   .copied-label {
     color: var(--accent-strong);
+  }
+
+  .menu summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  /* On small screens the panel aligns with the start of the row, set by the parent. */
+  .menu .pill {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    inset-inline-start: 0;
+    z-index: 20;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--gutter));
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 56rem) {
+    contact-email.menu {
+      position: relative;
+      display: block;
+    }
   }
 
   @media print {
