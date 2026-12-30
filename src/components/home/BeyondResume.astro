@@ -1,0 +1,39 @@
+---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+---
+
+<section class="beyond" aria-labelledby="beyond-heading">
+  <p class="eyebrow">Beyond the résumé</p>
+  <h2 id="beyond-heading">Based in Costa Rica, happiest building things with other people.</h2>
+  <p class="text">
+    I speak Spanish and English, plus beginner Japanese. Away from the keyboard I read (
+    <cite>Project Hail Mary</cite>, <cite>The Hobbit</cite>, <cite>Cradle</cite>), play games with
+    friends, and go camping. An orange cat supervises.
+  </p>
+  <a class="link" href="/about/">
+    More about me <ArrowRightIcon size={14} aria-hidden="true" />
+  </a>
+</section>
+
+<style>
+  .beyond {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+  }
+  h2 {
+    margin-bottom: 0.65rem;
+    font-size: 1.45rem;
+    font-weight: 400;
+    line-height: 1.22;
+  }
+  .text {
+    margin-bottom: 1.1rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+  .link {
+    font-size: var(--step--1);
+  }
+</style>

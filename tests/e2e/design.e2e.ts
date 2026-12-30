@@ -127,6 +127,44 @@ describe('homepage', () => {
     }
   })
 
+  it('tells the story of every featured project and both AI pipelines', async () => {
+    const page = await browser.newPage({ viewport: DESKTOP })
+    await page.goto(origin)
+    const dossiers = page.locator('.dossier')
+    assert.equal(await dossiers.count(), 3)
+    for (const dossier of await dossiers.all()) {
+      assert.ok(await dossier.locator('.opening').isVisible())
+      assert.ok(await dossier.locator('.body').isVisible())
+      assert.ok(await dossier.getByRole('link', { name: /Read case study/ }).isVisible())
+    }
+    const lanes = await dossiers.first().locator('.lane-label').allInnerTexts()
+    assert.deepEqual(
+      lanes.map((label) => label.toLowerCase()),
+      ['stories', 'reports'],
+    )
+    await page.close()
+  })
+
+  it('leaves no dead contact control when scripts are off', async () => {
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport: PHONE })
+    await page.goto(origin)
+    assert.equal(await page.locator('contact-email:visible, whatsapp-contact:visible').count(), 0)
+    const contact = page.locator('#contact')
+    assert.ok(await contact.getByRole('link', { name: /Schedule a 1:1/ }).isVisible())
+    assert.ok(await contact.getByRole('link', { name: /Résumé \(PDF\)/ }).isVisible())
+    // The fallback renders only in builds that have an email configured.
+    if ((await contact.locator('contact-email').count()) > 0) {
+      const fallback = contact.locator('.fallback')
+      assert.ok(await fallback.getByRole('link', { name: 'résumé (PDF)' }).isVisible())
+      assert.ok(await fallback.getByRole('link', { name: 'LinkedIn' }).isVisible())
+    }
+    const menu = navigation(page)
+    await menu.button.click()
+    await menu.menu.getByRole('link', { name: 'Experience' }).click()
+    await page.waitForURL(`${origin}/experience/`)
+    await page.close()
+  })
+
   it('keeps both main actions within a phone’s first screen', async () => {
     const page = await browser.newPage({ viewport: PHONE })
     await page.goto(origin)

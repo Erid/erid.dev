@@ -1,11 +1,12 @@
 ---
 import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
-import Actions from '../components/Actions.astro'
+import ContactBand from '../components/ContactBand.astro'
 import ExperienceItem from '../components/ExperienceItem.astro'
+import PostCard from '../components/PostCard.astro'
 import ProjectDossier from '../components/ProjectDossier.astro'
+import BeyondResume from '../components/home/BeyondResume.astro'
 import Hero from '../components/home/Hero.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { formatDay } from '../lib/content/dates.ts'
 import {
   getAllExperienceById,
   getExperience,
@@ -17,7 +18,7 @@ import {
 import { fullName } from '../lib/content/schemas.ts'
 import { buildHomeDescription } from '../lib/social-preview.ts'
 
-const GLANCE_ROLE_COUNT = 3
+const POST_COUNT = 2
 
 const [profile, skills, experience, experienceById, allProjects, posts] = await Promise.all([
   getProfile(),
@@ -29,6 +30,7 @@ const [profile, skills, experience, experienceById, allProjects, posts] = await 
 ])
 const name = fullName(profile)
 const featured = allProjects.filter(({ data }) => data.featured)
+const featuredRoles = experience.filter(({ data }) => data.featured)
 
 const description = buildHomeDescription(profile, skills)
 const structuredData = {
@@ -79,99 +81,70 @@ const structuredData = {
 
   <section class="section container" aria-labelledby="experience-heading">
     <div class="section-header">
-      <h2 id="experience-heading">Experience at a glance</h2>
-      <a href="/experience/">
+      <div>
+        <p class="eyebrow">Experience</p>
+        <h2 id="experience-heading">Selected leadership & engineering roles</h2>
+      </div>
+      <a class="link" href="/experience/">
         Full work history <ArrowRightIcon size={16} aria-hidden="true" />
       </a>
     </div>
-    <div>
-      {experience.slice(0, GLANCE_ROLE_COUNT).map(({ id, data }) => (
-        <ExperienceItem id={id} role={data} compact />
-      ))}
-    </div>
+    {featuredRoles.map(({ id, data }) => (
+      <ExperienceItem id={id} role={data} compact />
+    ))}
   </section>
 
-  {posts.length > 0 && (
-    <section class="section container" aria-labelledby="writing-heading">
-      <div class="section-header">
-        <h2 id="writing-heading">Writing</h2>
-        <a href="/writing/">
-          All articles <ArrowRightIcon size={16} aria-hidden="true" />
-        </a>
-      </div>
-      <ul class="posts">
-        {posts.slice(0, 3).map((post) => (
-          <li class="card post-item">
-            <div class="post-head">
-              <h3>
-                <a href={`/writing/${post.id}/`}>{post.data.title}</a>
-              </h3>
-              {post.data.draft && <span class="chip chip-draft">Draft</span>}
-            </div>
-            <p class="muted post-meta">{formatDay(post.data.publishedOn)}</p>
-            <p class="post-summary">{post.data.summary}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <div class:list={['section container closing', { paired: posts.length > 0 }]}>
+    {posts.length > 0 && (
+      <section aria-labelledby="writing-heading">
+        <div class="writing-header">
+          <h2 class="eyebrow" id="writing-heading">
+            Writing
+          </h2>
+          <a class="link" href="/writing/">
+            All articles <ArrowRightIcon size={14} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="posts">
+          {posts.slice(0, POST_COUNT).map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    )}
+    <BeyondResume />
+  </div>
 
-  <section class="section container" aria-labelledby="about-heading">
-    <div class="card about">
-      <h2 id="about-heading">A little more about me</h2>
-      <p>
-        Based in Costa Rica. Curious about new tools, happiest building things with other people.
-      </p>
-      <p>
-        <a href="/about/">
-          About me <ArrowRightIcon size={16} aria-hidden="true" />
-        </a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section container" aria-labelledby="contact-heading">
-    <div>
-      <h2 id="contact-heading">Get in touch</h2>
-      {profile.targetRoles && <p class="muted">{profile.targetRoles}</p>}
-      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} includeWhatsApp />
-    </div>
-  </section>
+  <ContactBand profile={profile} />
 </BaseLayout>
 
 <style>
+  .closing {
+    display: grid;
+    gap: var(--space-6) 3rem;
+    align-items: start;
+    border-top: 1px solid var(--line);
+  }
+  .writing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
+  .writing-header .eyebrow {
+    margin: 0;
+  }
+  .writing-header .link {
+    font-size: var(--step--1);
+  }
   .posts {
     display: grid;
     gap: var(--space-4);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: var(--prose-width);
   }
-  .post-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-1);
-  }
-  .post-head h3 {
-    margin: 0;
-    font-size: var(--step-1);
-  }
-  .post-meta {
-    margin-bottom: var(--space-2);
-    font-size: var(--step--1);
-  }
-  .post-summary {
-    margin: 0;
-  }
-  .about {
-    background: var(--accent-soft);
-    border-color: transparent;
-  }
-  .about p:last-child {
-    margin-bottom: 0;
-    font-weight: 600;
+
+  @media (min-width: 56rem) {
+    .closing.paired {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    }
   }
 </style>

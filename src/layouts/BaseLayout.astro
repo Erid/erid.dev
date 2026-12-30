@@ -82,6 +82,18 @@ const socialImageAlt = buildSocialImageAlt(profile, skills)
     <Font cssVariable="--font-display" preload={[{ weight: 300, style: 'normal' }]} />
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" />
+    <noscript>
+      <style is:inline>
+        /* These only work once a script has run, so they would be dead controls. */
+        contact-email,
+        whatsapp-contact,
+        li:has(> contact-email),
+        li:has(> whatsapp-contact),
+        [data-theme-toggle] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
