@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets'
+import type { Profile } from '../lib/content/schemas.ts'
+import { resolveImage } from '../lib/images.ts'
+import LocalTime from './LocalTime.astro'
+import MarginNote from './MarginNote.astro'
+import ToptalLink from './ToptalLink.astro'
+
+interface Props {
+  profile: Profile
+}
+
+const { profile } = Astro.props
+---
+
+<div class="portrait-card">
+  <div class="note-slot">
+    <MarginNote />
+  </div>
+  <figure data-enter="unveil">
+    {profile.portrait && (
+      <div class="photo">
+        <!-- In the opening view, so it is eager and high priority. -->
+        <Image
+          src={resolveImage(profile.portrait)}
+          alt={profile.portraitAlt ?? ''}
+          width={262}
+          densities={[1, 2]}
+          loading="eager"
+          fetchpriority="high"
+          data-enter="settle"
+        />
+      </div>
+    )}
+    <figcaption>
+      <LocalTime place={profile.location} timeZone={profile.timeZone} />
+      <ToptalLink />
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .portrait-card {
+    position: relative;
+  }
+  figure {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .photo {
+    overflow: hidden;
+    background: var(--bg-sunken);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) 0.85rem;
+  }
+
+  @media (max-width: 55.99rem) {
+    .note-slot {
+      display: none;
+    }
+    figure {
+      display: grid;
+      grid-template-columns: 6.25rem 1fr;
+      max-width: 26rem;
+    }
+    /* The caption sets the card's height; the photo fills it. */
+    .photo {
+      position: relative;
+      border-inline-end: 1px solid var(--line);
+    }
+    img {
+      position: absolute;
+      inset: 0;
+    }
+  }
+  @media (min-width: 56rem) {
+    .note-slot {
+      position: absolute;
+      bottom: calc(100% + 0.3rem);
+      left: 0.5rem;
+    }
+    .photo {
+      aspect-ratio: 1 / 0.94;
+      border-block-end: 1px solid var(--line);
+    }
+  }
+</style>

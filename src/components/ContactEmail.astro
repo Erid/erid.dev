@@ -5,8 +5,11 @@ import MailIcon from '@lucide/astro/icons/mail'
 import { encodeContact } from '../lib/contact.ts'
 
 interface Props {
-  /** 'button' renders a pill with mailto + copy action; 'inline' renders a plain text link. */
-  variant?: 'button' | 'inline'
+  /**
+   * 'button' shows the address with a copy action, 'inline' is a text link showing the address, and
+   * 'quiet' is a standalone link that keeps the label "Email".
+   */
+  variant?: 'button' | 'inline' | 'quiet'
 }
 
 const { variant = 'button' } = Astro.props
@@ -15,7 +18,15 @@ const { variant = 'button' } = Astro.props
 const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
 ---
 
+{encoded && variant === 'quiet' && (
+  <contact-email data-encoded={encoded}>
+    <a class="link" data-link href="#contact">
+      <MailIcon size={16} aria-hidden="true" /> Email
+    </a>
+  </contact-email>
+)}
 {encoded &&
+  variant !== 'quiet' &&
   (variant === 'inline' ? (
     <contact-email class="inline" data-encoded={encoded}>
       <a class="inline-link" data-link href="#contact">
@@ -57,11 +68,11 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
       const encoded = this.dataset.encoded
       const link = this.querySelector<HTMLAnchorElement>('[data-link]')
       const text = this.querySelector<HTMLElement>('[data-text]')
-      if (!encoded || !link || !text) return
+      if (!encoded || !link) return
 
       const address = [...atob(encoded)].reverse().join('')
       link.href = `mailto:${address}`
-      text.textContent = address
+      if (text) text.textContent = address
 
       const copyBtn = this.querySelector<HTMLButtonElement>('[data-copy]')
       const iconCopy = this.querySelector<HTMLElement>('[data-icon-copy]')
@@ -115,14 +126,10 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
     display: inline-flex;
     align-items: stretch;
     min-height: 2.75rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
     background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow 0.15s ease;
-  }
-  contact-email.pill:hover {
-    box-shadow: var(--shadow-md);
+    font-size: 0.9375rem;
   }
   .pill-link {
     display: inline-flex;
@@ -130,9 +137,8 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
     gap: var(--space-2);
     padding: 0.5rem 0.9rem 0.5rem 1.1rem;
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
-    border-radius: 999px 0 0 999px;
     /* An address has no break points, so it would otherwise widen the page on small screens. */
     overflow-wrap: anywhere;
   }
@@ -146,7 +152,6 @@ const encoded = encodeContact(import.meta.env.CONTACT_EMAIL)
     padding: 0.5rem 0.85rem 0.5rem 0.7rem;
     border: 0;
     border-left: 1px solid var(--line);
-    border-radius: 0 999px 999px 0;
     background: transparent;
     color: var(--ink-muted);
     font: inherit;

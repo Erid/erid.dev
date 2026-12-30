@@ -1,15 +1,13 @@
 ---
 import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
-import MapPinIcon from '@lucide/astro/icons/map-pin'
 import Actions from '../components/Actions.astro'
-import CoreSkills from '../components/CoreSkills.astro'
 import ExperienceItem from '../components/ExperienceItem.astro'
-import Portrait from '../components/Portrait.astro'
-import ProjectCard from '../components/ProjectCard.astro'
-import ToptalBadge from '../components/ToptalBadge.astro'
+import ProjectDossier from '../components/ProjectDossier.astro'
+import Hero from '../components/home/Hero.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { formatDay } from '../lib/content/dates.ts'
 import {
+  getAllExperienceById,
   getExperience,
   getPosts,
   getProfile,
@@ -21,10 +19,11 @@ import { buildHomeDescription } from '../lib/social-preview.ts'
 
 const GLANCE_ROLE_COUNT = 3
 
-const [profile, skills, experience, allProjects, posts] = await Promise.all([
+const [profile, skills, experience, experienceById, allProjects, posts] = await Promise.all([
   getProfile(),
   getSkills(),
   getExperience(),
+  getAllExperienceById(),
   getProjects(),
   getPosts(),
 ])
@@ -54,29 +53,29 @@ const structuredData = {
   isHome
   structuredData={structuredData}
 >
-  <section class="hero">
-    <div class="container">
-      <div class="identity">
-        {profile.portrait && <Portrait path={profile.portrait} alt={profile.portraitAlt ?? ''} />}
+  <Hero profile={profile} roles={experience} />
+
+  {featured.length > 0 && (
+    <section class="section container work" aria-labelledby="work-heading">
+      <div class="section-header">
         <div>
-          <p class="eyebrow">{profile.headline}</p>
-          <h1>{name}</h1>
-          <p class="location muted">
-            <MapPinIcon size={16} aria-hidden="true" />
-            {profile.location}
-          </p>
+          <p class="eyebrow">Selected work</p>
+          <h2 id="work-heading">Architecture, AI systems & shipped products</h2>
         </div>
+        <a class="link" href="/projects/">
+          All {allProjects.length} projects <ArrowRightIcon size={16} aria-hidden="true" />
+        </a>
       </div>
-      <p class="target-roles muted">
-        Open to senior engineering, software architecture, and technical leadership roles.
-      </p>
-      <p class="lead">{profile.introduction}</p>
-      <div class="hero-skills">
-        <CoreSkills idPrefix="home-skill" />
-      </div>
-      <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} includeResume={false} />
-    </div>
-  </section>
+      {featured.map(({ id, data }, index) => (
+        <ProjectDossier
+          id={id}
+          project={data}
+          number={index + 1}
+          employer={data.relatedExperience && experienceById[data.relatedExperience]?.employer}
+        />
+      ))}
+    </section>
+  )}
 
   <section class="section container" aria-labelledby="experience-heading">
     <div class="section-header">
@@ -91,22 +90,6 @@ const structuredData = {
       ))}
     </div>
   </section>
-
-  {featured.length > 0 && (
-    <section class="section container" aria-labelledby="work-heading">
-      <div class="section-header">
-        <h2 id="work-heading">Selected work</h2>
-        <a href="/projects/">
-          All work <ArrowRightIcon size={16} aria-hidden="true" />
-        </a>
-      </div>
-      <div class="grid">
-        {featured.map(({ id, data }) => (
-          <ProjectCard id={id} project={data} />
-        ))}
-      </div>
-    </section>
-  )}
 
   {posts.length > 0 && (
     <section class="section container" aria-labelledby="writing-heading">
@@ -147,69 +130,16 @@ const structuredData = {
     </div>
   </section>
 
-  <section class="section container contact" aria-labelledby="contact-heading">
+  <section class="section container" aria-labelledby="contact-heading">
     <div>
       <h2 id="contact-heading">Get in touch</h2>
-      <p class="muted">
-        Open to senior engineering, software architecture, and technical leadership roles.
-      </p>
+      {profile.targetRoles && <p class="muted">{profile.targetRoles}</p>}
       <Actions links={profile.links} schedulingUrl={profile.schedulingUrl} includeWhatsApp />
     </div>
-    <ToptalBadge />
   </section>
 </BaseLayout>
 
 <style>
-  .contact {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: var(--space-5);
-  }
-  @media (max-width: 52rem) {
-    .contact {
-      grid-template-columns: 1fr;
-    }
-  }
-  .hero {
-    background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
-    border-bottom: 1px solid var(--line);
-    padding-block: var(--space-6);
-  }
-  .identity {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-    margin-bottom: var(--space-4);
-  }
-  h1 {
-    margin-bottom: var(--space-1);
-  }
-  .eyebrow {
-    color: var(--accent-strong);
-  }
-  .location {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    margin: 0;
-  }
-  .target-roles {
-    margin-bottom: var(--space-3);
-  }
-  .lead {
-    max-width: var(--prose-width);
-    font-size: var(--step-1);
-    line-height: 1.5;
-  }
-  .hero-skills {
-    margin-bottom: var(--space-5);
-  }
-  .grid {
-    display: grid;
-    gap: var(--space-5);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  }
   .posts {
     display: grid;
     gap: var(--space-4);

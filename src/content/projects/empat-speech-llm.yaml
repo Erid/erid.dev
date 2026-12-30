@@ -13,7 +13,7 @@ brief:
     through a swappable provider layer. Reports pair metrics calculated in code with a strict output
     schema and session citations.
   outcome: >-
-    Stories stream in as they're generated, and therapists review a drafted report in minutes instead
+    Stories stream in as they’re generated, and therapists review a drafted report in minutes instead
     of writing one for hours.
   highlightOutcome: true
 diagram:
@@ -22,12 +22,12 @@ diagram:
     - label: Stories
       stages:
         - title: Therapy goals
-          note: Speech and language targets
+          note: Set per student
         - title: Story context
-          note: Bedrock, structured characters
+          note: Structured by Bedrock
           highlight: true
         - title: Image adapter
-          note: Swappable, currently Gemini
+          note: Gemini, swappable
         - title: Live updates
           note: Text and art over SSE
     - label: Reports
@@ -35,9 +35,9 @@ diagram:
         - title: Session records
           note: Therapist notes
         - title: Exact metrics
-          note: Calculated in code first
+          note: Calculated in code
         - title: Report draft
-          note: Bedrock, strict schema
+          note: Strict Bedrock schema
           highlight: true
         - title: Cited report
           note: Claims link to sessions

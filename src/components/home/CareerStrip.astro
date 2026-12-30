@@ -1,0 +1,92 @@
+---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+import { formatRange } from '../../lib/content/dates.ts'
+import type { Entry, Experience } from '../../lib/content/schemas.ts'
+
+interface Props {
+  /** Published roles, most recent first. */
+  roles: Entry<Experience>[]
+}
+
+// Small screens show only the first three, so the strip stays short above the projects.
+const ROLE_COUNT = 5
+const { roles } = Astro.props
+---
+
+<section class="career" aria-labelledby="career-heading">
+  <div class="head">
+    <h2 class="eyebrow" id="career-heading">
+      Recent roles
+    </h2>
+    <a class="link" href="/experience/">
+      Full experience <ArrowRightIcon size={14} aria-hidden="true" />
+    </a>
+  </div>
+  <ol role="list">
+    {roles.slice(0, ROLE_COUNT).map(({ data }) => (
+      <li>
+        <span class="employer">{data.employer}</span>
+        <span class="dates">{formatRange(data.start, data.end)}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  .link {
+    font-size: var(--step--1);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: 0.3rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .employer {
+    font-weight: 500;
+  }
+  .dates {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 55.99rem) {
+    li:nth-child(n + 4) {
+      display: none;
+    }
+  }
+  @media (min-width: 56rem) {
+    ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-2);
+    }
+    li {
+      flex-direction: column;
+      gap: 0.1rem;
+      padding-block: 0;
+    }
+  }
+</style>

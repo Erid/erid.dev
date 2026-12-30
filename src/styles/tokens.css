@@ -1,0 +1,151 @@
+/*
+ * Design tokens: Sandstone (light) and Warm Obsidian (dark). See docs/design-specification.md.
+ * tests/tokens.test.ts reads the *-light and *-dark values and checks their contrast.
+ */
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  --bg-light: #eae4d7;
+  --bg-dark: #121110;
+  --bg-sunken-light: #dfd8c8;
+  --bg-sunken-dark: #0c0b0a;
+  --surface-light: #f5f1e7;
+  --surface-dark: #1a1816;
+  --hover-light: #efeae0;
+  --hover-dark: #171513;
+  --ink-light: #211f1c;
+  --ink-dark: #f2efe9;
+  --ink-muted-light: #565148;
+  --ink-muted-dark: #a39e95;
+  /* Hairlines between content. They are decorative, so controls use --line-strong instead. */
+  --line-light: #cbc2b0;
+  --line-dark: #2b2825;
+  --line-strong-light: #7f7667;
+  --line-strong-dark: #6e685f;
+  --accent-light: #124d3b;
+  --accent-dark: #5ac2a0;
+  --accent-strong-light: #0c392b;
+  --accent-strong-dark: #7cd6b8;
+  --accent-soft-light: #d9e8e1;
+  --accent-soft-dark: #172a24;
+  --cta-bg-light: #124d3b;
+  --cta-bg-dark: #5ac2a0;
+  --cta-bg-strong-light: #0c392b;
+  --cta-bg-strong-dark: #7cd6b8;
+  --cta-fg-light: #f7f4ec;
+  --cta-fg-dark: #0d1714;
+  --warm-light: #98420c;
+  --warm-dark: #e59a4b;
+
+  --wash-warm-light: rgb(174 80 18 / 11%);
+  --wash-warm-dark: rgb(229 154 75 / 10%);
+  --wash-cool-light: rgb(18 77 59 / 9.5%);
+  --wash-cool-dark: rgb(90 194 160 / 9%);
+  --shade-near-light: rgb(33 31 28 / 6%);
+  --shade-near-dark: rgb(0 0 0 / 35%);
+  --shade-far-light: rgb(33 31 28 / 18%);
+  --shade-far-dark: rgb(0 0 0 / 60%);
+
+  --bg: var(--bg-light);
+  --bg-sunken: var(--bg-sunken-light);
+  --surface: var(--surface-light);
+  --hover: var(--hover-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --line: var(--line-light);
+  --line-strong: var(--line-strong-light);
+  --accent: var(--accent-light);
+  --accent-strong: var(--accent-strong-light);
+  --accent-soft: var(--accent-soft-light);
+  --cta-bg: var(--cta-bg-light);
+  --cta-bg-strong: var(--cta-bg-strong-light);
+  --cta-fg: var(--cta-fg-light);
+  --warm: var(--warm-light);
+  --wash-warm: var(--wash-warm-light);
+  --wash-cool: var(--wash-cool-light);
+  --shade-near: var(--shade-near-light);
+  --shade-far: var(--shade-far-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --bg-sunken: var(--bg-sunken-dark);
+    --surface: var(--surface-dark);
+    --hover: var(--hover-dark);
+    --ink: var(--ink-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --line: var(--line-dark);
+    --line-strong: var(--line-strong-dark);
+    --accent: var(--accent-dark);
+    --accent-strong: var(--accent-strong-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --cta-bg: var(--cta-bg-dark);
+    --cta-bg-strong: var(--cta-bg-strong-dark);
+    --cta-fg: var(--cta-fg-dark);
+    --warm: var(--warm-dark);
+    --wash-warm: var(--wash-warm-dark);
+    --wash-cool: var(--wash-cool-dark);
+    --shade-near: var(--shade-near-dark);
+    --shade-far: var(--shade-far-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --bg-sunken: light-dark(var(--bg-sunken-light), var(--bg-sunken-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --hover: light-dark(var(--hover-light), var(--hover-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-strong: light-dark(var(--accent-strong-light), var(--accent-strong-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --cta-bg: light-dark(var(--cta-bg-light), var(--cta-bg-dark));
+    --cta-bg-strong: light-dark(var(--cta-bg-strong-light), var(--cta-bg-strong-dark));
+    --cta-fg: light-dark(var(--cta-fg-light), var(--cta-fg-dark));
+    --warm: light-dark(var(--warm-light), var(--warm-dark));
+    --wash-warm: light-dark(var(--wash-warm-light), var(--wash-warm-dark));
+    --wash-cool: light-dark(var(--wash-cool-light), var(--wash-cool-dark));
+    --shade-near: light-dark(var(--shade-near-light), var(--shade-near-dark));
+    --shade-far: light-dark(var(--shade-far-light), var(--shade-far-dark));
+  }
+
+  --focus: var(--warm);
+  accent-color: var(--accent);
+
+  /* --font-display, --font-sans, and --font-mono come from the `fonts` option in astro.config.ts. */
+
+  --step--2: 0.75rem;
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(0.97rem, 0.94rem + 0.14vw, 1.03rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.55rem);
+  --step-2: clamp(1.65rem, 1.45rem + 0.8vw, 2rem);
+  --step-3: clamp(2.05rem, 1.7rem + 2.1vw, 3.4rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 3.5rem;
+
+  /* Nodes and tags, skill triggers, controls and frames, then cards and dialogs. */
+  --radius-sm: 4px;
+  --radius-chip: 5px;
+  --radius-control: 6px;
+  --radius: 8px;
+  /* Reserved for framed images, dropdown panels, and dialogs. Everything else is flat. */
+  --shadow: 0 1px 2px var(--shade-near), 0 12px 28px -14px var(--shade-far);
+
+  --content-width: 66.25rem;
+  --prose-width: 42rem;
+  --gutter: clamp(1.2rem, 3.5vw, 2.25rem);
+}

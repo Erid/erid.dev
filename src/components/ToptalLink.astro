@@ -1,0 +1,67 @@
+---
+import ArrowUpRightIcon from '@lucide/astro/icons/arrow-up-right'
+
+interface Props {
+  /** `card` fills its row in the portrait card; `footer` is a small text link. */
+  variant?: 'card' | 'footer'
+}
+
+const { variant = 'card' } = Astro.props
+---
+
+<a
+  class={variant}
+  href="https://www.toptal.com/developers/resume/erid-baldioceda#onGMdQ"
+  target="_blank"
+  rel="noopener"
+>
+  <svg width="10" height="14" viewBox="0 0 21 30" fill="currentColor" aria-hidden="true">
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M8.11 0L14.82 6.7C14.87 6.75 14.91 6.8 14.97 6.85L20.82 12.7L11.31 22.16L15.66 26.52L12.75 29.41L6.09 22.75C6.01 22.68 5.93 22.6 5.85 22.52L0 16.68L9.48 7.25L5.16 2.94L8.11 0ZM12.36 10.5C12.27 10.48 12.18 10.48 12.1 10.5C12.01 10.53 11.94 10.57 11.78 10.72L6.37 16.11C6.21 16.27 6.17 16.34 6.15 16.42C6.12 16.51 6.12 16.6 6.15 16.68C6.17 16.77 6.22 16.85 6.37 17L8.09 18.72C8.24 18.87 8.31 18.91 8.4 18.94C8.49 18.96 8.57 18.96 8.66 18.94C8.75 18.91 8.82 18.87 8.97 18.72L14.38 13.33C14.54 13.18 14.58 13.1 14.61 13.02C14.63 12.93 14.63 12.85 14.61 12.76C14.59 12.67 14.54 12.6 14.39 12.45L12.67 10.73C12.52 10.57 12.44 10.53 12.36 10.5Z"
+    ></path>
+  </svg>
+  <span>
+    Vetted Top 3% · Toptal<span class="visually-hidden"> (opens in a new tab)</span>
+  </span>
+  {variant === 'card' && <ArrowUpRightIcon class="arrow" size={13} aria-hidden="true" />}
+</a>
+
+<style>
+  /* Toptal's own blue, used nowhere else on the site. */
+  a {
+    --toptal-fg: light-dark(#1e4ac2, #75a0ff);
+    --toptal-bg: light-dark(#e2eafa, #162344);
+    --toptal-border: light-dark(#b0c4f0, #2b4588);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--toptal-fg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .card {
+    display: flex;
+    min-height: 2rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--toptal-border);
+    border-radius: var(--radius-control);
+    background: var(--toptal-bg);
+    font-size: var(--step--2);
+    transition: border-color 0.15s ease;
+  }
+  .card:hover {
+    border-color: var(--toptal-fg);
+  }
+  .card .arrow {
+    margin-inline-start: auto;
+    transition: transform 0.15s ease;
+  }
+  .card:hover .arrow {
+    transform: translate(1px, -1px);
+  }
+  .footer:hover {
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+import MapPinIcon from '@lucide/astro/icons/map-pin'
+import { describeTimeZone } from '../lib/local-time.ts'
+
+interface Props {
+  place: string
+  /** IANA name; without one, only the place is shown. */
+  timeZone?: string | undefined
+}
+
+const { place, timeZone } = Astro.props
+const zone = timeZone ? describeTimeZone(new Date(), timeZone) : undefined
+---
+
+<local-time data-time-zone={timeZone}>
+  <span class="place">
+    <MapPinIcon size={13} aria-hidden="true" />
+    {place}
+  </span>
+  {zone && (
+    <>
+      <span class="time" data-time>
+        {zone.offset}
+      </span>
+      <span class="difference" data-difference>
+        {zone.name}
+      </span>
+    </>
+  )}
+</local-time>
+
+<script>
+  import { describeDifference, formatTime, utcOffsetMinutes } from '../lib/local-time.ts'
+
+  // Replaces the server's "UTC-6" with the current time there and how it compares with the reader's.
+  class LocalTime extends HTMLElement {
+    #timer: number | undefined
+
+    connectedCallback() {
+      this.#update()
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.#timer)
+    }
+
+    #update() {
+      const { timeZone } = this.dataset
+      const time = this.querySelector('[data-time]')
+      const difference = this.querySelector('[data-difference]')
+      if (!timeZone || !time || !difference) return
+
+      const now = new Date()
+      time.textContent = formatTime(now, timeZone)
+      difference.textContent = describeDifference(
+        utcOffsetMinutes(now, timeZone),
+        -now.getTimezoneOffset(),
+      )
+      this.#timer = window.setTimeout(() => this.#update(), 60_000 - (now.getTime() % 60_000))
+    }
+  }
+
+  if (!customElements.get('local-time')) customElements.define('local-time', LocalTime)
+</script>
+
+<style>
+  local-time {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.15rem var(--space-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+  }
+  .time,
+  .difference {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+  }
+  .time {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .difference {
+    grid-column: 1 / -1;
+    color: var(--ink-muted);
+  }
+</style>

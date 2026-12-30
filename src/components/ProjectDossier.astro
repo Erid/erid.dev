@@ -1,0 +1,223 @@
+---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+import ArrowUpRightIcon from '@lucide/astro/icons/arrow-up-right'
+import PlayIcon from '@lucide/astro/icons/play'
+import { Image } from 'astro:assets'
+import type { Project } from '../lib/content/schemas.ts'
+import { resolveImage } from '../lib/images.ts'
+import { playableVideoUrl } from '../lib/video.ts'
+import FlowDiagram from './FlowDiagram.astro'
+import GithubIcon from './GithubIcon.astro'
+import VideoDialog from './VideoDialog.astro'
+
+interface Props {
+  id: string
+  project: Project
+  /** Position in the list, starting at 1. */
+  number: number
+  /** Employer for professional work; personal projects say so instead. */
+  employer?: string | undefined
+}
+
+const TECHNOLOGY_COUNT = 4
+
+const { id, project, number, employer } = Astro.props
+const { brief, diagram } = project
+const image = project.images[0]
+const caseStudyHref = project.caseStudy.published ? `/projects/${id}/` : undefined
+const videoSrc = playableVideoUrl(project.videoUrl)
+const videoDialogId = videoSrc && `video-${id}`
+const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean).join(' · ')
+---
+
+<article class="dossier flow-trigger">
+  <div class="text">
+    <p class="kicker">
+      <span class="number" aria-hidden="true">
+        {String(number).padStart(2, '0')}
+      </span>
+      {kicker}
+    </p>
+    <h3>{project.title}</h3>
+    {brief ? (
+      <>
+        <p class="opening">{brief.challenge}</p>
+        <p class="body">
+          {brief.contribution}
+          {!brief.highlightOutcome && ` ${brief.outcome}`}
+        </p>
+        {brief.highlightOutcome && <p class="callout">{brief.outcome}</p>}
+      </>
+    ) : (
+      <p class="body">{project.summary}</p>
+    )}
+    <p class="technologies">
+      <span class="visually-hidden">Built with</span>
+      {project.technologies.slice(0, TECHNOLOGY_COUNT).join('\u00a0· ')}
+    </p>
+    <ul class="links" role="list">
+      {caseStudyHref && (
+        <li>
+          <a class="link stretched" href={caseStudyHref}>
+            Read case study <span class="visually-hidden">for {project.title}</span>
+            <ArrowRightIcon size={15} aria-hidden="true" />
+          </a>
+        </li>
+      )}
+      {project.demoUrl && (
+        <li>
+          <a class="link" href={project.demoUrl} rel="noopener">
+            Live demo <span class="visually-hidden">of {project.title}</span>
+            <ArrowUpRightIcon size={15} aria-hidden="true" />
+          </a>
+        </li>
+      )}
+      {project.videoUrl && (
+        <li>
+          <a
+            class="link"
+            href={project.videoUrl}
+            rel="noopener"
+            data-video-dialog={videoDialogId}
+            aria-haspopup={videoDialogId ? 'dialog' : undefined}
+          >
+            <PlayIcon size={14} aria-hidden="true" />
+            Video <span class="visually-hidden">demo of {project.title}</span>
+          </a>
+        </li>
+      )}
+      {project.repositoryUrl && (
+        <li>
+          <a class="link" href={project.repositoryUrl} rel="noopener">
+            <GithubIcon size={15} aria-hidden="true" />
+            Code <span class="visually-hidden">for {project.title}</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+  {(diagram || image) && (
+    <div class="visual">
+      {diagram ? (
+        <FlowDiagram diagram={diagram} />
+      ) : (
+        image && (
+          <Image
+            src={resolveImage(image.src)}
+            alt={image.alt}
+            width={480}
+            densities={[1, 2]}
+            loading="lazy"
+          />
+        )
+      )}
+    </div>
+  )}
+  {videoSrc && videoDialogId && (
+    <VideoDialog id={videoDialogId} title={project.title} src={videoSrc} />
+  )}
+</article>
+
+<style>
+  .dossier {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+    transition: background-color 0.18s ease;
+  }
+  .dossier:hover {
+    background: var(--hover);
+  }
+  .kicker,
+  .technologies {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+  .kicker {
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .number {
+    margin-inline-end: 0.6rem;
+    color: var(--warm);
+    font-weight: 500;
+  }
+  h3 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.45rem, 1.3rem + 0.6vw, 1.75rem);
+  }
+  /* The opening carries the problem; type alone sets it apart from what follows. */
+  .opening {
+    margin-bottom: 0.7rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+  .body {
+    margin-bottom: 0.9rem;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+  .callout {
+    margin-bottom: var(--space-4);
+    padding: 0.65rem 0.9rem;
+    border-inline-start: 2px solid var(--accent);
+    background: var(--accent-soft);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .technologies {
+    margin-bottom: 0.6rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  /* The whole row opens the case study; the other links sit above that target. */
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .stretched:focus-visible {
+    outline: none;
+  }
+  .stretched:focus-visible::after {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .links li:has(.link:not(.stretched)) {
+    position: relative;
+    z-index: 1;
+  }
+  .visual {
+    align-self: center;
+    min-width: 0;
+  }
+  .visual img {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow);
+  }
+
+  @media (min-width: 56rem) {
+    .dossier {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 2.25rem;
+      /* Bleeds slightly past the column so the hover fill does not touch the text. */
+      margin-inline: -0.65rem;
+      padding: 2rem 0.65rem;
+      border-radius: var(--radius-sm);
+    }
+  }
+</style>
