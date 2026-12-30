@@ -1,5 +1,6 @@
 ---
 import ExperienceItem from '../../components/ExperienceItem.astro'
+import PageHeader from '../../components/PageHeader.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getExperience, getProfile } from '../../lib/content/queries.ts'
 import { fullName } from '../../lib/content/schemas.ts'
@@ -12,20 +13,13 @@ const [profile, experience] = await Promise.all([getProfile(), getExperience()])
   description={`Work history and case studies of ${fullName(profile)}.`}
 >
   <div class="container page">
-    <h1>Experience</h1>
-    <p class="muted prose">
-      Roles are listed most recent first. Roles with a written case study link to it.
-    </p>
-    <div>
-      {experience.map(({ id, data }) => (
-        <ExperienceItem id={id} role={data} />
-      ))}
-    </div>
+    <PageHeader
+      eyebrow={`${experience.length} roles`}
+      title="Experience"
+      lead="Roles are listed most recent first, with links to related case studies and articles."
+    />
+    {experience.map(({ id, data }) => (
+      <ExperienceItem id={id} role={data} />
+    ))}
   </div>
 </BaseLayout>
-
-<style>
-  .page {
-    padding-block: var(--space-6);
-  }
-</style>

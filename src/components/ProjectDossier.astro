@@ -1,14 +1,9 @@
 ---
-import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
-import ArrowUpRightIcon from '@lucide/astro/icons/arrow-up-right'
-import PlayIcon from '@lucide/astro/icons/play'
 import { Image } from 'astro:assets'
 import type { Project } from '../lib/content/schemas.ts'
 import { resolveImage } from '../lib/images.ts'
-import { playableVideoUrl } from '../lib/video.ts'
 import FlowDiagram from './FlowDiagram.astro'
-import GithubIcon from './GithubIcon.astro'
-import VideoDialog from './VideoDialog.astro'
+import ProjectLinks from './ProjectLinks.astro'
 
 interface Props {
   id: string
@@ -24,9 +19,6 @@ const TECHNOLOGY_COUNT = 4
 const { id, project, number, employer } = Astro.props
 const { brief, diagram } = project
 const image = project.images[0]
-const caseStudyHref = project.caseStudy.published ? `/projects/${id}/` : undefined
-const videoSrc = playableVideoUrl(project.videoUrl)
-const videoDialogId = videoSrc && `video-${id}`
 const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean).join(' · ')
 ---
 
@@ -55,46 +47,7 @@ const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean
       <span class="visually-hidden">Built with</span>
       {project.technologies.slice(0, TECHNOLOGY_COUNT).join('\u00a0· ')}
     </p>
-    <ul class="links" role="list">
-      {caseStudyHref && (
-        <li>
-          <a class="link stretched" href={caseStudyHref}>
-            Read case study <span class="visually-hidden">for {project.title}</span>
-            <ArrowRightIcon size={15} aria-hidden="true" />
-          </a>
-        </li>
-      )}
-      {project.demoUrl && (
-        <li>
-          <a class="link" href={project.demoUrl} rel="noopener">
-            Live demo <span class="visually-hidden">of {project.title}</span>
-            <ArrowUpRightIcon size={15} aria-hidden="true" />
-          </a>
-        </li>
-      )}
-      {project.videoUrl && (
-        <li>
-          <a
-            class="link"
-            href={project.videoUrl}
-            rel="noopener"
-            data-video-dialog={videoDialogId}
-            aria-haspopup={videoDialogId ? 'dialog' : undefined}
-          >
-            <PlayIcon size={14} aria-hidden="true" />
-            Video <span class="visually-hidden">demo of {project.title}</span>
-          </a>
-        </li>
-      )}
-      {project.repositoryUrl && (
-        <li>
-          <a class="link" href={project.repositoryUrl} rel="noopener">
-            <GithubIcon size={15} aria-hidden="true" />
-            Code <span class="visually-hidden">for {project.title}</span>
-          </a>
-        </li>
-      )}
-    </ul>
+    <ProjectLinks id={id} project={project} />
   </div>
   {(diagram || image) && (
     <div class="visual">
@@ -112,9 +65,6 @@ const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean
         )
       )}
     </div>
-  )}
-  {videoSrc && videoDialogId && (
-    <VideoDialog id={videoDialogId} title={project.title} src={videoSrc} />
   )}
 </article>
 
@@ -173,32 +123,6 @@ const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean
   .technologies {
     margin-bottom: 0.6rem;
   }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 0.9rem;
-  }
-  /* The whole row opens the case study; the other links sit above that target. */
-  .stretched::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .stretched:focus-visible {
-    outline: none;
-  }
-  .stretched:focus-visible::after {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-  }
-  .links li:has(.link:not(.stretched)) {
-    position: relative;
-    z-index: 1;
-  }
   .visual {
     align-self: center;
     min-width: 0;
@@ -223,7 +147,6 @@ const kicker = [project.category, employer ?? 'Personal project'].filter(Boolean
       /* Bleeds slightly past the column so the hover fill does not touch the text. */
       margin-inline: -0.65rem;
       padding: 2rem 0.65rem;
-      border-radius: var(--radius-sm);
     }
   }
 </style>

@@ -22,7 +22,7 @@ const resume = await getResumeModel(Astro.site?.origin ?? '', profileId)
 ---
 
 <BaseLayout title="Résumé" description={`Résumé of ${name}, ${resume.headline}.`}>
-  <div class="container page resume-page">
+  <div class="container resume-page">
     <ResumeSheet profile={profile} name={name} resume={resume} showDownload={false} />
   </div>
 </BaseLayout>

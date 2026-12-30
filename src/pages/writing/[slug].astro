@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro'
 import { render } from 'astro:content'
-import ArrowLeftIcon from '@lucide/astro/icons/arrow-left'
+import PageHeader from '../../components/PageHeader.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { formatDay } from '../../lib/content/dates.ts'
 import { getAllExperienceById, getPosts } from '../../lib/content/queries.ts'
@@ -24,42 +24,33 @@ export const getStaticPaths = (async () => {
 
 const { post, relatedRole } = Astro.props
 const { Content } = await render(post)
+const breadcrumbs = [{ label: 'All writing', href: '/writing/' }]
+if (post.data.relatedExperience && relatedRole) {
+  breadcrumbs.push({
+    label: relatedRole.employer,
+    href: `/experience/${post.data.relatedExperience}/`,
+  })
+}
 ---
 
 <BaseLayout title={post.data.title} description={post.data.summary}>
   <article class="container page">
-    <p class="breadcrumbs">
-      <a class="back" href="/writing/">
-        <ArrowLeftIcon size={16} aria-hidden="true" /> All writing
-      </a>
-      {post.data.relatedExperience && relatedRole && (
-        <>
-          <span class="muted" aria-hidden="true">
-            ·
+    <PageHeader title={post.data.title} lead={post.data.summary} breadcrumbs={breadcrumbs}>
+      <p class="meta">
+        <time datetime={post.data.publishedOn}>{formatDay(post.data.publishedOn)}</time>
+        {post.data.updatedOn && (
+          <span>
+            Updated <time datetime={post.data.updatedOn}>{formatDay(post.data.updatedOn)}</time>
           </span>
-          <a href={`/experience/${post.data.relatedExperience}/`}>{relatedRole.employer}</a>
-        </>
-      )}
-    </p>
-    <div class="title-row">
-      <h1>{post.data.title}</h1>
-      {post.data.draft && <span class="chip chip-draft">Draft</span>}
-    </div>
-    <p class="muted meta">
-      <time datetime={post.data.publishedOn}>{formatDay(post.data.publishedOn)}</time>
-      {post.data.updatedOn && (
-        <span>
-          {' '}
-          · Updated <time datetime={post.data.updatedOn}>{formatDay(post.data.updatedOn)}</time>
-        </span>
-      )}
-      {relatedRole && (
-        <span>
-          {' '}
-          · {relatedRole.title} at {relatedRole.employer}
-        </span>
-      )}
-    </p>
+        )}
+        {relatedRole && (
+          <span>
+            {relatedRole.title} at {relatedRole.employer}
+          </span>
+        )}
+        {post.data.draft && <span class="chip chip-draft">Draft</span>}
+      </p>
+    </PageHeader>
     <div class="prose body">
       <Content />
     </div>
@@ -67,35 +58,23 @@ const { Content } = await render(post)
 </BaseLayout>
 
 <style>
-  .page {
-    padding-block: var(--space-6);
-  }
-  .breadcrumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-  .title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-  }
-  .title-row h1 {
-    margin: 0;
-  }
   .meta {
-    margin-bottom: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: var(--space-5) 0 0;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+  .body {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
   }
   .body :global(h2) {
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
+    font-size: 1.6rem;
+    font-weight: 400;
   }
   .body :global(h3) {
     margin-top: var(--space-4);
@@ -111,7 +90,7 @@ const { Content } = await render(post)
   .body :global(blockquote) {
     margin: 0 0 var(--space-4);
     padding: var(--space-3) var(--space-4);
-    border-inline-start: 3px solid var(--accent);
+    border-inline-start: 2px solid var(--accent);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background: var(--bg-sunken);
   }

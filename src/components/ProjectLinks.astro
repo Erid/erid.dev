@@ -1,0 +1,95 @@
+---
+import ArrowRightIcon from '@lucide/astro/icons/arrow-right'
+import ArrowUpRightIcon from '@lucide/astro/icons/arrow-up-right'
+import PlayIcon from '@lucide/astro/icons/play'
+import type { Project } from '../lib/content/schemas.ts'
+import { playableVideoUrl } from '../lib/video.ts'
+import GithubIcon from './GithubIcon.astro'
+import VideoDialog from './VideoDialog.astro'
+
+interface Props {
+  id: string
+  project: Project
+}
+
+const { id, project } = Astro.props
+const caseStudyHref = project.caseStudy.published ? `/projects/${id}/` : undefined
+const videoSrc = playableVideoUrl(project.videoUrl)
+const videoDialogId = videoSrc && `video-${id}`
+---
+
+<ul role="list">
+  {caseStudyHref && (
+    <li>
+      <a class="link stretched" href={caseStudyHref}>
+        Read case study <span class="visually-hidden">for {project.title}</span>
+        <ArrowRightIcon size={15} aria-hidden="true" />
+      </a>
+    </li>
+  )}
+  {project.demoUrl && (
+    <li>
+      <a class="link" href={project.demoUrl} rel="noopener">
+        Live demo <span class="visually-hidden">of {project.title}</span>
+        <ArrowUpRightIcon size={15} aria-hidden="true" />
+      </a>
+    </li>
+  )}
+  {project.videoUrl && (
+    <li>
+      <a
+        class="link"
+        href={project.videoUrl}
+        rel="noopener"
+        data-video-dialog={videoDialogId}
+        aria-haspopup={videoDialogId ? 'dialog' : undefined}
+      >
+        <PlayIcon size={14} aria-hidden="true" />
+        Video <span class="visually-hidden">demo of {project.title}</span>
+      </a>
+    </li>
+  )}
+  {project.repositoryUrl && (
+    <li>
+      <a class="link" href={project.repositoryUrl} rel="noopener">
+        <GithubIcon size={15} aria-hidden="true" />
+        Code <span class="visually-hidden">for {project.title}</span>
+      </a>
+    </li>
+  )}
+</ul>
+{videoSrc && videoDialogId && (
+  <VideoDialog id={videoDialogId} title={project.title} src={videoSrc} />
+)}
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  /*
+   * The case study link covers the nearest positioned ancestor, so the whole project row opens it.
+   * The other links sit above that target.
+   */
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .stretched:focus-visible {
+    outline: none;
+  }
+  .stretched:focus-visible::after {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  li:has(.link:not(.stretched)) {
+    position: relative;
+    z-index: 1;
+  }
+</style>

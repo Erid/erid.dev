@@ -1,0 +1,49 @@
+---
+interface Props {
+  heading: string
+  /** ID for the heading, which names the section. */
+  id: string
+  /** Lets wide content such as image galleries use the full column instead of the reading width. */
+  wide?: boolean
+}
+
+const { heading, id, wide = false } = Astro.props
+---
+
+<!-- A ruled section with its heading in the left margin, like the dates on the experience page. -->
+<section aria-labelledby={id}>
+  <h2 id={id}>{heading}</h2>
+  <div class:list={['content', { wide }]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  .content {
+    min-width: 0;
+  }
+  .content:not(.wide) {
+    max-width: var(--prose-width);
+  }
+  .content > :global(:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 56rem) {
+    section {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+  }
+</style>

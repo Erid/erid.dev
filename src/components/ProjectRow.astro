@@ -1,0 +1,73 @@
+---
+import type { Project } from '../lib/content/schemas.ts'
+import ProjectLinks from './ProjectLinks.astro'
+
+interface Props {
+  id: string
+  project: Project
+  /** Employer for professional work; personal projects say so instead. */
+  employer?: string | undefined
+}
+
+const { id, project, employer } = Astro.props
+---
+
+<!-- A text entry, so projects without a picture look as finished as the ones that have one. -->
+<article>
+  <div class="kind">
+    {project.category && <p class="category">{project.category}</p>}
+    <p class="context">{employer ?? 'Personal project'}</p>
+  </div>
+  <div>
+    <h3>{project.title}</h3>
+    <p class="summary">{project.summary}</p>
+    <ProjectLinks id={id} project={project} />
+  </div>
+</article>
+
+<style>
+  article {
+    position: relative;
+    display: grid;
+    gap: 0.6rem var(--space-5);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+    transition: background-color 0.18s ease;
+  }
+  article:hover {
+    background: var(--hover);
+  }
+  .kind p {
+    margin: 0;
+    font-size: var(--step--2);
+  }
+  .category {
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .context {
+    color: var(--ink-muted);
+  }
+  h3 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.25rem, 1.18rem + 0.3vw, 1.4rem);
+  }
+  .summary {
+    max-width: 44rem;
+    margin-bottom: 0.6rem;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 56rem) {
+    article {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      margin-inline: -0.65rem;
+      padding-inline: 0.65rem;
+    }
+    .kind {
+      padding-top: 0.35rem;
+    }
+  }
+</style>
