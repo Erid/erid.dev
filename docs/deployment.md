@@ -23,6 +23,12 @@ required reviewers to that environment if you want an approval gate.
    SST runs `pnpm build`, so the site and PDF come from the same revision. Staging requires its own `SITE_DOMAIN` and binds that domain; use a separate staging hostname.
 3. Review the site and the PDF at the printed URL; unknown paths must return a real 404.
 
+Every stage except `production` sends `X-Robots-Tag: noindex`, so search engines leave it out.
+`sst.config.ts` sets this from the stage name; `robots.txt` stays open so crawlers can see the header.
+
+The **Deploy staging** workflow needs a GitHub `staging` environment with the same secrets as
+`production` and its own `SITE_DOMAIN`. Until that exists, deploy staging locally.
+
 ## Domain and production cutover
 
 1. Confirm where the production domain is registered and which DNS is authoritative.

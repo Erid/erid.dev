@@ -20,6 +20,10 @@ export default $config({
     const site = new sst.cloudflare.StaticSiteV2('Site', {
       // `pnpm build` produces the site and the résumé files together; SST uploads that output.
       build: { command: 'pnpm build', output: 'dist' },
+      // Otherwise SST answers unknown paths with the homepage and a 200 status.
+      notFound: '404',
+      // Only production belongs in search results; see `noindexHeaders` in astro.config.ts.
+      environment: $app.stage === 'production' ? {} : { SITE_NOINDEX: 'true' },
       domain: {
         name: domain,
       },
