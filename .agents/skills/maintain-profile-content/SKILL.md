@@ -7,13 +7,13 @@ description: Add or update a role, project, article, or résumé selection in er
 
 Content is YAML (and Markdown for posts) under `src/content/`, edited either through the local
 Keystatic editor (`pnpm dev`, then `/keystatic`) or directly. Schemas live in
-`src/lib/content/schemas.ts`; the Keystatic forms in `keystatic.config.ts` must keep the same field
-names (`pnpm test` checks this).
+`src/lib/content/schemas.ts` and `showcase-schemas.ts`; the Keystatic forms in `keystatic.config.ts`
+must keep the same field names (`pnpm test` checks this).
 
 ## Rules
 
 - Do not invent dates, metrics, skills, credentials, employers, or ownership. If a fact is
-  unknown, leave it out and note it in `docs/content-gaps.md`.
+  unknown, leave it out and tell the user.
 - Keep date precision: roles use `YYYY-MM`, education uses `YYYY`, posts use `YYYY-MM-DD`. A role
   with no `end` is current.
 - The file name is the stable ID. Never rename a file without updating every reference (the
@@ -29,8 +29,11 @@ names (`pnpm test` checks this).
   `src/content/resume.yaml` in the intended position. Optional `bullets` there override the role's
   `contributions` for the résumé only.
 - **Add a project:** create `src/content/projects/<slug>.yaml`; set `featured: true` to show it on
-  the homepage and `published: true` when approved. Image paths are relative to `src/assets`
-  and need alt text.
+  the homepage and `published: true` when approved. A featured project needs a `brief`
+  (challenge, contribution, outcome), and a `diagram` or image. Image paths are relative to
+  `src/assets` and need alt text.
+- **Change the homepage opening:** edit `hero`, `availability`, and `targetRoles` in
+  `src/content/profile.yaml`. `docs/content-authoring.md` lists every homepage field.
 - **Add an article:** create `src/content/posts/<slug>.md` with frontmatter and Markdown body; clear
   `draft` when ready.
 - **Update core skills:** edit `src/content/skills.yaml` for the homepage and social preview. The

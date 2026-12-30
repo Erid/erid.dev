@@ -2,7 +2,8 @@
 
 Source for [erid.dev](https://erid.dev), the professional website and résumé of Erid Baldioceda.
 It is an English-language static site built with Astro, designed so a recruiter can find the role,
-core stack, employers and dates, proof of work, and a direct résumé download in seconds.
+core stack, recent employers and dates, and a direct résumé download in seconds, then see the work
+behind them.
 
 ## How it works
 
@@ -47,7 +48,8 @@ Saving in the editor writes files in `src/content/`; review the diff and commit 
 - [Architecture](docs/architecture.md)
 - [Content authoring](docs/content-authoring.md)
 - [Deployment](docs/deployment.md)
-- [Project plan](docs/project-plan.md)
+- [Project scope](docs/project-scope.md) — audience, goals, and page order
+- [Design specification](docs/design-specification.md)
 
 ## Licensing
 
