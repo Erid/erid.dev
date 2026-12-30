@@ -34,10 +34,10 @@ function showDialog(id: string) {
     {summaries.map((skill) => (
       <li>
         <button type="button" class="chip-skill" {...showDialog(`${idPrefix}-${skill.slug}`)}>
-          {skill.name}
+          {`${skill.name} `}
           <span class="years">{skill.approximateDuration}</span>
           <span class="visually-hidden">
-            across {skill.roles.length} {skill.roles.length === 1 ? 'role' : 'roles'}, view details
+            {` across ${skill.roles.length} ${skill.roles.length === 1 ? 'role' : 'roles'}, view details`}
           </span>
         </button>
       </li>

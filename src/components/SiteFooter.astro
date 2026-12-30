@@ -61,7 +61,8 @@ const { name, links } = Astro.props
     font-family: var(--font-mono);
     font-size: var(--step--2);
   }
-  li {
+  /* Comfortable touch targets for small text. */
+  li > :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: 1.75rem;
