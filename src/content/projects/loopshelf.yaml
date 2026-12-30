@@ -1,8 +1,17 @@
 entry: Loopshelf
 title: Loopshelf
-order: 0
+order: 3
+category: Open-source product
 summary: A private, open-source GIF library. Upload GIFs in batches, find them by name or tag,
   and share individual GIFs with public links you can switch off at any time.
+brief:
+  challenge: >-
+    Sharing a private GIF should take one link. Revoking it should shut off both the page and the
+    image.
+  contribution: >-
+    I built the React app and its API, which checks a sharing token on every public request.
+  outcome: >-
+    It's live and open source, with automated tests that confirm a revoked link returns a 404.
 role: Full-stack developer
 date: 2026-12
 technologies:
@@ -84,5 +93,5 @@ caseStudy:
 
     GitHub Actions runs unit, component, accessibility and end-to-end tests. Changes on
     `main` deploy automatically once the checks pass.
-featured: false
+featured: true
 published: true

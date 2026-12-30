@@ -1,5 +1,11 @@
 export type InlineSegment = { type: 'text'; value: string } | { type: 'code'; value: string }
 
+/** Part of a headline; `emphasis` marks the phrase wrapped in *asterisks*. */
+export interface HeadlinePart {
+  text: string
+  emphasis: boolean
+}
+
 export type ProseBlock =
   | { type: 'paragraph'; segments: InlineSegment[] }
   | { type: 'code'; language?: string; code: string }
@@ -54,6 +60,18 @@ export function parseInlineCode(text: string): InlineSegment[] {
   }
 
   return segments
+}
+
+/** Splits "systems *from architecture*" into plain and emphasized parts. */
+export function parseEmphasis(text: string): HeadlinePart[] {
+  return text
+    .split(/(\*[^*]+\*)/)
+    .filter(Boolean)
+    .map((part) =>
+      /^\*[^*]+\*$/.test(part)
+        ? { text: part.slice(1, -1), emphasis: true }
+        : { text: part, emphasis: false },
+    )
 }
 
 function pushParagraphs(blocks: ProseBlock[], chunk: string): void {

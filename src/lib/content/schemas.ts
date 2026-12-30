@@ -1,4 +1,5 @@
 import { z } from 'astro/zod'
+import { briefSchema, diagramSchema, heroSchema } from './showcase-schemas.ts'
 
 // Single source of truth for content shape. Used by Astro collections and by
 // scripts/content-check.ts. Keystatic's forms are declared separately in
@@ -15,6 +16,7 @@ const monthDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM')
 const yearDate = z.string().regex(/^\d{4}$/, 'Use YYYY')
 const isoDay = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Use YYYY-MM-DD')
 const url = z.url({ protocol: /^https?$/ })
+const timeZone = z.string().refine(isTimeZone, 'Use an IANA name such as America/Costa_Rica')
 const textList = z.array(z.string().min(1)).default([])
 const labeledLinks = z.array(z.object({ label: z.string().min(1), url })).default([])
 
@@ -41,6 +43,13 @@ export const profileSchema = z.object({
   headline: z.string().min(1),
   location: z.string().min(1),
   introduction: z.string().min(1),
+  hero: heroSchema,
+  // Short status beside the homepage role line; leave empty to hide it.
+  availability: optional(z.string().max(40)),
+  // One sentence naming the roles that would be a good fit.
+  targetRoles: optional(z.string()),
+  // IANA name, used to show the current local time.
+  timeZone: optional(timeZone),
   biography: optional(z.string()),
   hobbies: z
     .array(
@@ -82,6 +91,8 @@ export const experienceSchema = z.object({
   technologies: textList,
   links: labeledLinks,
   caseStudy: caseStudySchema,
+  // Shown among the homepage's selected roles; every published role stays on /experience/.
+  featured: z.boolean().default(false),
   published: z.boolean().default(true),
 })
 
@@ -103,7 +114,12 @@ export const projectSchema = z.object({
     (value) => (value === '' || value === null ? undefined : value),
     z.number().int().optional(),
   ),
+  // Short kind of work, such as "AI systems", shown above the title.
+  category: optional(z.string().max(32)),
   summary: z.string().min(1),
+  // Required for featured projects; see checkProjects in validate.ts.
+  brief: briefSchema,
+  diagram: diagramSchema,
   role: optional(z.string()),
   date: optional(monthDate),
   technologies: textList,
@@ -236,3 +252,12 @@ export type Resume = z.infer<typeof resumeSchema>
 export type ResumeProfile = z.infer<typeof resumeProfileSchema>
 export type PrintDetail = z.infer<typeof printDetail>
 export type CaseStudy = z.infer<typeof caseStudySchema>
+
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
+}

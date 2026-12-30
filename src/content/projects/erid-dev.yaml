@@ -1,6 +1,7 @@
 entry: erid.dev
 title: erid.dev (this website)
-order: 3
+order: 7
+category: Publishing system
 summary: A portfolio that connects skills to past roles and case studies. The website, PDF and
   Word résumé all draw from the same work history.
 role: Creator & Maintainer
@@ -88,5 +89,5 @@ caseStudy:
   outcomes: The site builds in under a second into static assets with a verified content graph,
     protects the contact email from raw HTML scrapers without a backend form service, and serves as
     a clean, inspectable code sample in its own right.
-featured: true
+featured: false
 published: true

@@ -1,8 +1,30 @@
 entry: empat-speech-pii
 title: HIPAA-Minded PII Isolation & Access Control
 order: 2
+category: Security architecture
 summary: Isolated sensitive student information from primary databases and enforced access controls
   at the API boundary. Added queued synchronization and recovery for provider outages.
+brief:
+  challenge: >-
+    Students needed to join live therapy sessions without logging in, while their personal data
+    stayed out of the main databases.
+  contribution: >-
+    I designed and built the ID mapping, a recoverable sync queue, and access control enforced in the
+    API.
+  outcome: >-
+    Logged-out sessions never receive personal data, and failed syncs can be replayed after an
+    outage.
+diagram:
+  caption: Personal data stays outside
+  lanes:
+    - stages:
+        - title: Main databases
+          note: Internal IDs only
+        - title: Queued sync
+          note: SQS, failures kept for replay
+          highlight: true
+        - title: PII provider
+          note: Linked by an ID map
 role: Full Stack Engineer · Empat Speech
 technologies:
   - AWS SQS
